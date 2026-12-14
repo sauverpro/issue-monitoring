@@ -63,6 +63,17 @@ export function previousPeriod(freq: ReportFrequency, now: Date): DateRange {
   return { from: prev, to: new Date(current.getTime() - 1) };
 }
 
+/** Current calendar quarter in Kigali, from local midnight 1 Oct/Jan/Apr/Jul through `now`. */
+export function currentQuarterRange(now = new Date()): DateRange {
+  return { from: periodStart("quarterly", now), to: now };
+}
+
+/** e.g. 2026-Q4 */
+export function quarterPeriodKey(now = new Date()): string {
+  const local = new Date(now.getTime() + LOCAL_OFFSET_MS);
+  return `${local.getUTCFullYear()}-Q${Math.floor(local.getUTCMonth() / 3) + 1}`;
+}
+
 /** Next 06:00-local run strictly after `now`. */
 export function nextRunAfter(freq: ReportFrequency, now: Date): Date {
   const runOffset = RUN_HOUR_LOCAL * 3600_000;

@@ -44,9 +44,20 @@ export function pdfString(value: string): string {
   return `${out})`;
 }
 
+/**
+ * Estimated Helvetica width. Capitals and digits use their real (wider) average so
+ * upper-case labels and right-aligned numbers do not overrun; everything else keeps
+ * the conservative lower-case average.
+ */
 export function measureText(text: string, size: number, bold = false, tracking = 0): number {
-  const n = pdfSafe(text).length;
-  return n * size * (bold ? 0.55 : 0.5) + Math.max(0, n - 1) * tracking;
+  const str = pdfSafe(text);
+  let em = 0;
+  for (const ch of str) {
+    if (ch >= "A" && ch <= "Z") em += bold ? 0.72 : 0.67;
+    else if (ch >= "0" && ch <= "9") em += 0.556;
+    else em += bold ? 0.55 : 0.5;
+  }
+  return em * size + Math.max(0, str.length - 1) * tracking;
 }
 
 /** Mix two colours: t = 0 gives `a`, t = 1 gives `b`. */
@@ -91,8 +102,15 @@ type TextOpts = {
   tracking?: number;
 };
 
-/** A JPEG to embed as an image XObject. */
-export type PdfImage = { data: Buffer; width: number; height: number; components: number };
+/** An image XObject (JPEG via DCTDecode, or raw RGB via FlateDecode). */
+export type PdfImage = {
+  data: Buffer;
+  width: number;
+  height: number;
+  components: number;
+  filter?: "DCTDecode" | "FlateDecode";
+  smask?: Buffer;
+};
 
 /** Reads the pixel size and colour components from a JPEG's SOF marker; null if not a baseline/progressive JPEG. */
 export function readJpeg(data: Buffer): PdfImage | null {
@@ -107,7 +125,13 @@ export function readJpeg(data: Buffer): PdfImage | null {
     const len = data.readUInt16BE(i + 2);
     const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
     if (isSof) {
-      return { data, height: data.readUInt16BE(i + 5), width: data.readUInt16BE(i + 7), components: data[i + 9]! };
+      return {
+        data,
+        height: data.readUInt16BE(i + 5),
+        width: data.readUInt16BE(i + 7),
+        components: data[i + 9]!,
+        filter: "DCTDecode",
+      };
     }
     i += 2 + len;
   }
@@ -307,6 +331,7 @@ function assemblePdf(w: number, h: number, streams: string[], images: PdfImage[]
   const pageCount = streams.length;
   let nextId = 5;
   const imageIds = images.map(() => nextId++);
+  const smaskIds = images.map((img) => (img.smask ? nextId++ : 0));
   const contentIds: number[] = [];
   const pageIds: number[] = [];
   for (let i = 0; i < pageCount; i++) {
@@ -321,9 +346,17 @@ function assemblePdf(w: number, h: number, streams: string[], images: PdfImage[]
   objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
   images.forEach((img, i) => {
     const cs = img.components === 1 ? "/DeviceGray" : img.components === 4 ? "/DeviceCMYK" : "/DeviceRGB";
+    const filter = img.filter ?? "DCTDecode";
+    const sid = smaskIds[i]!;
+    const extra = sid ? ` /SMask ${sid} 0 R` : "";
+    if (sid && img.smask) {
+      objects[sid] =
+        `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceGray ` +
+        `/BitsPerComponent 8 /Filter /FlateDecode /Length ${img.smask.length} >>\nstream\n${img.smask.toString("latin1")}\nendstream`;
+    }
     objects[imageIds[i]!] =
       `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace ${cs} ` +
-      `/BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.length} >>\nstream\n${img.data.toString("latin1")}\nendstream`;
+      `/BitsPerComponent 8 /Filter /${filter} /Length ${img.data.length}${extra} >>\nstream\n${img.data.toString("latin1")}\nendstream`;
   });
   const xobjects = images.length ? ` /XObject << ${images.map((_, i) => `/Im${i + 1} ${imageIds[i]} 0 R`).join(" ")} >>` : "";
 

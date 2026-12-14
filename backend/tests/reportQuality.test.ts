@@ -172,7 +172,7 @@ describe("executive report with incomplete-request causes", () => {
   it("frames incomplete requests by cause and judges reliability on service failures", () => {
     const text = pdfText(renderExecutiveReportPdf({ ...base, quality }));
     assert.match(text, /Incomplete requests by cause/);
-    assert.match(text, /TOTAL INCOMPLETE REQUESTS/);
+    assert.match(text, /Total incomplete requests/i);
     assert.match(text, /Service failure rate/);
     assert.match(text, /5xx \+ no response/);
     assert.match(text, /rejected because of the request itself/);
@@ -180,7 +180,7 @@ describe("executive report with incomplete-request causes", () => {
     assert.match(text, /Generic shell/);
     assert.match(text, /Retention is indicative only/);
     assert.match(text, /mock\/sandbox/);
-    assert.match(text, /Report at a Glance/);
+    assert.match(text, /Executive Summary/);
     // Old misleading language is gone.
     assert.doesNotMatch(text, /Total errors/);
     assert.doesNotMatch(text, /No significant funnel drop-off/);
@@ -192,7 +192,7 @@ describe("executive report with incomplete-request causes", () => {
     const text = pdfText(renderExecutiveReportPdf({ ...base, quality }));
     assert.doesNotMatch(text, /CRITICAL - /);
     // Fixture: 99.06% service availability vs the default 95% pilot target.
-    assert.match(text, /ON TARGET - 99\.06% vs pilot target 95%/);
+    assert.match(text, /ON TARGET.{0,8}99\.06% vs pilot target 95%/);
     assert.match(text, /long-term goal is 99\.5%/);
   });
 });

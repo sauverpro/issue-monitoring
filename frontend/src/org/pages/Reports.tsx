@@ -14,6 +14,7 @@ import {
   Globe,
   Layers,
   MousePointerClick,
+  RefreshCw,
   Share2,
   Users,
 } from "lucide-react";
@@ -101,12 +102,25 @@ const DEFAULT_SECTIONS: SectionFlags = {
   recommendations: true,
 };
 
-type ReportType = "daily" | "weekly" | "monthly" | "custom";
+type ReportType = "daily" | "weekly" | "monthly" | "quarterly" | "custom";
+
+type GeneratedKind = "executive" | "partner";
+type GeneratedReportMeta = {
+  kind: GeneratedKind;
+  periodKey: string;
+  from: string;
+  to: string;
+  filename: string;
+  generatedAt: string;
+  bytes: number;
+};
+type GeneratedPack = { periodKey: string; reports: GeneratedReportMeta[] };
 
 function presetToReportType(preset: RangePreset): ReportType {
   if (preset === "today" || preset === "yesterday") return "daily";
   if (preset === "7d") return "weekly";
   if (preset === "30d" || preset === "this_month" || preset === "last_month") return "monthly";
+  if (preset === "this_quarter") return "quarterly";
   return "custom";
 }
 
@@ -114,6 +128,7 @@ function reportTypeToPreset(type: ReportType): RangePreset {
   if (type === "daily") return "today";
   if (type === "weekly") return "7d";
   if (type === "monthly") return "this_month";
+  if (type === "quarterly") return "this_quarter";
   return "custom";
 }
 
@@ -198,6 +213,9 @@ export function ReportsPage() {
   const [exporting, setExporting] = useState(false);
   const [sections, setSections] = useState<SectionFlags>(DEFAULT_SECTIONS);
   const [openFilter, setOpenFilter] = useState<"period" | "sections" | "export" | null>(null);
+  const [pack, setPack] = useState<GeneratedPack | null>(null);
+  const [packError, setPackError] = useState<string | null>(null);
+  const [regenerating, setRegenerating] = useState(false);
   const reportType = presetToReportType(range.preset);
   const selectedCount = SECTION_KEYS.filter((k) => sections[k]).length;
 
@@ -219,6 +237,38 @@ export function ReportsPage() {
       .then(setData)
       .catch((e) => setError(e instanceof Error ? e.message : "Failed"));
   }, [projectId, query]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    let tries = 0;
+    const load = () => {
+      apiFetch<GeneratedPack>(`/console/projects/${projectId}/reports/generated`)
+        .then((d) => {
+          if (cancelled) return;
+          setPack(d);
+          setPackError(null);
+          if (d.reports.length < 2 && tries < 24) {
+            tries += 1;
+            timer = window.setTimeout(load, 5000);
+          }
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          setPackError(e instanceof Error ? e.message : "Failed to load generated reports");
+          if (tries < 12) {
+            tries += 1;
+            timer = window.setTimeout(load, 5000);
+          }
+        });
+    };
+    load();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [projectId]);
 
   function setTab(id: TabId) {
     const next = new URLSearchParams(params);
@@ -283,6 +333,49 @@ export function ReportsPage() {
     }
   }
 
+  async function downloadPartnerPdf() {
+    if (!projectId) return;
+    setExporting(true);
+    try {
+      await apiDownload(
+        `/console/projects/${projectId}/reports/partner-pdf?${query}`,
+        `partner-review-report-${from}.pdf`
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Partner report export failed");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function downloadGenerated(kind: GeneratedKind, filename: string) {
+    if (!projectId) return;
+    setExporting(true);
+    try {
+      await apiDownload(`/console/projects/${projectId}/reports/generated/${kind}`, filename);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Download failed");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function regenerateQuarter() {
+    if (!projectId) return;
+    setRegenerating(true);
+    try {
+      const d = await apiFetch<GeneratedPack>(`/console/projects/${projectId}/reports/generated`, {
+        method: "POST",
+      });
+      setPack(d);
+      setPackError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Generate failed");
+    } finally {
+      setRegenerating(false);
+    }
+  }
+
   const chart = useMemo(() => {
     if (!data) return null;
     if (granularity === "daily") {
@@ -332,9 +425,6 @@ export function ReportsPage() {
     };
   }, [data, granularity]);
 
-  if (error && !data) return <p className="text-red-600">{error}</p>;
-  if (!data || !chart) return <p className="text-zinc-500">Loading…</p>;
-
   const base = `/orgs/${orgId}/projects/${projectId}`;
 
   return (
@@ -349,6 +439,21 @@ export function ReportsPage() {
           </button>
         }
       />
+
+      <QuarterlyGeneratedPack
+        pack={pack}
+        error={packError}
+        canManage={canManage}
+        exporting={exporting}
+        regenerating={regenerating}
+        onDownload={(kind, filename) => void downloadGenerated(kind, filename)}
+        onRegenerate={() => void regenerateQuarter()}
+      />
+
+      {error && !data && <p className="mb-3 text-sm text-red-600">{error}</p>}
+      {!data && !error && <p className="text-zinc-500">Loading…</p>}
+      {data && chart && (
+        <>
 
       <ReportFilters
         from={from}
@@ -373,6 +478,7 @@ export function ReportsPage() {
         }}
         onPdf={() => void downloadPdf()}
         onExecutivePdf={() => void downloadExecutivePdf()}
+        onPartnerPdf={() => void downloadPartnerPdf()}
         onCsv={() => void download("daily")}
       />
 
@@ -411,6 +517,8 @@ export function ReportsPage() {
           onDownloadPdf={() => void downloadPdf()}
           exporting={exporting}
         />
+      )}
+        </>
       )}
     </div>
   );
@@ -997,8 +1105,81 @@ const TYPE_OPTIONS: { id: ReportType; label: string; hint: string }[] = [
   { id: "daily", label: "Daily", hint: "Today" },
   { id: "weekly", label: "Weekly", hint: "Last 7 days" },
   { id: "monthly", label: "Monthly", hint: "This month" },
+  { id: "quarterly", label: "Quarterly", hint: "This quarter" },
   { id: "custom", label: "Custom", hint: "Pick dates" },
 ];
+
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function QuarterlyGeneratedPack({
+  pack,
+  error,
+  canManage,
+  exporting,
+  regenerating,
+  onDownload,
+  onRegenerate,
+}: {
+  pack: GeneratedPack | null;
+  error: string | null;
+  canManage: boolean;
+  exporting: boolean;
+  regenerating: boolean;
+  onDownload: (kind: GeneratedKind, filename: string) => void;
+  onRegenerate: () => void;
+}) {
+  const ready = (pack?.reports.length ?? 0) >= 2;
+  const generatedAt = pack?.reports[0]?.generatedAt
+    ? new Date(pack.reports[0].generatedAt).toLocaleString()
+    : null;
+  return (
+    <div className="mb-6 overflow-hidden rounded-2xl border border-indigo-200/80 bg-indigo-50/40 shadow-sm dark:border-indigo-500/30 dark:bg-indigo-500/10">
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold">
+            Current quarter pack{pack?.periodKey ? ` · ${pack.periodKey}` : ""}
+          </p>
+          <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+            {ready
+              ? `Built on deploy${generatedAt ? ` · ${generatedAt}` : ""}. Executive and partner PDFs for this quarter.`
+              : "Building on API startup after deploy. This page refreshes automatically for about two minutes."}
+          </p>
+          {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(pack?.reports ?? []).map((r) => (
+            <button
+              key={r.kind}
+              type="button"
+              className="btn-secondary"
+              disabled={exporting}
+              onClick={() => onDownload(r.kind, r.filename)}
+            >
+              <Download className="mr-1.5 h-3.5 w-3.5" />
+              {r.kind === "executive" ? "Executive PDF" : "Partner PDF"}
+              <span className="ml-1.5 text-[10px] text-zinc-400">{formatBytes(r.bytes)}</span>
+            </button>
+          ))}
+          {canManage && (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={regenerating}
+              onClick={onRegenerate}
+            >
+              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${regenerating ? "animate-spin" : ""}`} />
+              {regenerating ? "Generating…" : "Regenerate"}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function FilterChip({
   active,
@@ -1069,6 +1250,7 @@ function ReportFilters({
   onPreview,
   onPdf,
   onExecutivePdf,
+  onPartnerPdf,
   onCsv,
 }: {
   from: string;
@@ -1086,6 +1268,7 @@ function ReportFilters({
   onPreview: () => void;
   onPdf: () => void;
   onExecutivePdf: () => void;
+  onPartnerPdf: () => void;
   onCsv: () => void;
 }) {
   function toggle(panel: "period" | "sections" | "export") {
@@ -1161,7 +1344,7 @@ function ReportFilters({
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Report type
               </p>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 {TYPE_OPTIONS.map((opt) => (
                   <label
                     key={opt.id}
@@ -1254,7 +1437,7 @@ function ReportFilters({
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Download options
               </p>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <button
                   type="button"
                   className="flex flex-col items-start gap-2 rounded-xl border border-indigo-500 bg-indigo-50 p-4 text-left transition hover:bg-indigo-100/80 disabled:opacity-50 dark:border-indigo-400 dark:bg-indigo-500/10"
@@ -1278,6 +1461,18 @@ function ReportFilters({
                   <span className="text-sm font-semibold">Executive report</span>
                   <span className="text-xs text-zinc-500">
                     Narrative summary for management
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="flex flex-col items-start gap-2 rounded-xl border border-zinc-200 p-4 text-left transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
+                  disabled={exporting}
+                  onClick={onPartnerPdf}
+                >
+                  <Users className="h-5 w-5 text-zinc-600 dark:text-zinc-300" />
+                  <span className="text-sm font-semibold">Partner review</span>
+                  <span className="text-xs text-zinc-500">
+                    App activity and per-service results to share with partners
                   </span>
                 </button>
                 <button

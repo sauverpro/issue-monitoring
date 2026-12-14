@@ -32,9 +32,9 @@ export const CAUSE_MEANING: Record<FailureCause, string> = {
 /** Endpoint segments that identify login / token / OTP style calls. */
 const AUTH_PATH_RE = String.raw`(^|/)(auth|login|signin|sign-in|logout|token|oauth2?|otp|password|reset-pin|verify-pin|refresh)(/|$|\?)`;
 
-const TEST_SQL = `COALESCE(e.endpoint, e.request_url, '') ~* '(mock|sandbox|staging)'`;
-const FAILED_SQL = `e.outcome IN ('FAILURE', 'OTHER')`;
-const USER_SQL = `COALESCE(NULLIF(TRIM(e.user_id), ''), NULLIF(TRIM(e.user_email), ''), e.session_id)`;
+export const TEST_SQL = `COALESCE(e.endpoint, e.request_url, '') ~* '(mock|sandbox|staging)'`;
+export const FAILED_SQL = `e.outcome IN ('FAILURE', 'OTHER')`;
+export const USER_SQL = `COALESCE(NULLIF(TRIM(e.user_id), ''), NULLIF(TRIM(e.user_email), ''), e.session_id)`;
 export const CAUSE_SQL = `CASE
     WHEN e.status_code >= 500 THEN 'server'
     WHEN e.status_code IN (401, 403, 407, 419, 440)

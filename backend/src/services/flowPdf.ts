@@ -36,6 +36,10 @@ export type TableOpts = {
   cellSize?: number;
   /** Render a cell as a rounded pill badge (e.g. a status) instead of plain text. */
   badge?: (row: string[], colIndex: number, rowIndex: number) => { bg: PdfColor; color: PdfColor } | undefined;
+  /** Skip the grey header row (for label/value meta tables). */
+  hideHeader?: boolean;
+  /** Draw a full cell grid (Word/Excel style). Default true. */
+  grid?: boolean;
 };
 
 export type CalloutScheme = { bg: PdfColor; accent: PdfColor; titleColor?: PdfColor };
@@ -65,7 +69,8 @@ export class FlowDoc {
     this.contentBottom = opts.contentBottom;
     this.theme = opts.theme;
     this.onNewPage = opts.onNewPage;
-    this.pdf.addPage();
+    if (this.pdf.pageCount === 0) this.pdf.addPage();
+    else this.pdf.usePage(this.pdf.pageCount - 1);
     this.onNewPage(this.pdf, this.pdf.pageCount - 1);
     this.y = this.contentTop;
   }
@@ -123,28 +128,39 @@ export class FlowDoc {
   }
 
   table(cols: TableCol[], rows: string[][], opts: TableOpts = {}): void {
-    const headerH = 22;
+    const headerH = 20;
     const w = this.contentWidth;
     const wrap = opts.wrap ?? false;
+    const grid = opts.grid ?? true;
+    const hideHeader = opts.hideHeader ?? false;
     const cellSize = opts.cellSize ?? 8.5;
     const lineH = Math.round(cellSize * 1.3);
     const SUB_H = 10;
     const hasSub = (ri: number) => ri < rows.length && cols.some((_, ci) => Boolean(opts.subline?.(ri, ci)));
+    const strokeGrid = (x: number, y: number, cw: number, rh: number) => {
+      if (!grid) return;
+      this.pdf.stroke(this.theme.line);
+      this.pdf.lineWidth(0.5);
+      this.pdf.rect(x, y, cw, rh, "S");
+    };
 
     const drawHeader = () => {
-      this.pdf.fill(this.theme.tableHeaderBg);
-      this.pdf.roundRect(this.marginX, this.y, w, headerH, this.theme.radius ?? 0, "f", "top");
       const tracking = this.theme.headerTracking;
       let cx = this.marginX;
       for (const col of cols) {
-        this.pdf.text(tracking ? col.label.toUpperCase() : col.label, col.align === "right" ? cx + col.width - 8 : cx + 8, this.y + (tracking ? 7.5 : 6), {
-          size: tracking ? 7 : 8,
+        this.pdf.fill(this.theme.tableHeaderBg);
+        this.pdf.rect(cx, this.y, col.width, headerH, "f");
+        const label = tracking ? col.label.toUpperCase() : col.label;
+        const tight = Boolean(tracking) && measureText(label, 7, true, tracking) > col.width - 12;
+        this.pdf.text(label, col.align === "right" ? cx + col.width - 6 : cx + 6, this.y + 6, {
+          size: tracking ? (tight ? 6.4 : 7) : 8,
           bold: true,
           color: this.theme.tableHeaderText,
           align: col.align === "right" ? "right" : "left",
-          maxWidth: col.width - 12,
-          tracking,
+          maxWidth: col.width - 10,
+          tracking: tight ? 0 : tracking,
         });
+        strokeGrid(cx, this.y, col.width, headerH);
         cx += col.width;
       }
       this.y += headerH;
@@ -162,17 +178,19 @@ export class FlowDoc {
     const rowHeight = (row: string[], ri: number): number =>
       (wrap ? rowLines(row) * lineH + 9 : Math.max(20, lineH + 9)) + (hasSub(ri) ? SUB_H : 0);
 
-    this.ensureSpace(headerH + rowHeight(rows[0] ?? [], 0));
-    drawHeader();
+    this.ensureSpace((hideHeader ? 0 : headerH) + rowHeight(rows[0] ?? [], 0));
+    if (!hideHeader) drawHeader();
 
     rows.forEach((row, ri) => {
       const rh = rowHeight(row, ri);
       if (this.y + rh > this.contentBottom) {
         this.newPage();
-        drawHeader();
+        if (!hideHeader) drawHeader();
       }
-      if (ri % 2 === 1) {
-        this.pdf.fill(this.theme.stripe);
+      const stripe = this.theme.stripe;
+      const odd = ri % 2 === 1 && (stripe[0] < 0.99 || stripe[1] < 0.99 || stripe[2] < 0.99);
+      if (odd) {
+        this.pdf.fill(stripe);
         this.pdf.rect(this.marginX, this.y, w, rh, "f");
       }
       let cx = this.marginX;
@@ -184,21 +202,20 @@ export class FlowDoc {
         }
         const color = opts.textColor?.(row, ci, ri) ?? this.theme.ink;
         const bold = opts.boldCell?.(row, ci, ri) ?? false;
-        const tx = col.align === "right" ? cx + col.width - 8 : cx + 8;
+        const tx = col.align === "right" ? cx + col.width - 6 : cx + 6;
         const badge = row[ci] ? opts.badge?.(row, ci, ri) : undefined;
         if (badge) {
           const label = row[ci]!;
-          const bw = Math.min(col.width - 10, measureText(label, 7, true) * 1.18 + 14);
+          const bw = Math.min(col.width - 10, measureText(label, 7, true) + 14);
           const bx = col.align === "right" ? cx + col.width - 6 - bw : cx + 6;
-          // Line up with the first text line in wrapped rows; centre otherwise.
           const by = wrap ? this.y + 2.5 : this.y + Math.max(2, (rh - (hasSub(ri) ? SUB_H : 0) - 14) / 2);
           this.pdf.fill(badge.bg);
           this.pdf.roundRect(bx, by, bw, 14, 7, "f");
           this.pdf.text(label, bx + bw / 2, by + 3.6, { size: 7, bold: true, color: badge.color, align: "center", maxWidth: bw - 6 });
         } else if (wrap) {
-          const lines = wrapText(row[ci] ?? "", col.width - 12, cellSize, bold);
+          const lines = wrapText(row[ci] ?? "", col.width - 10, cellSize, bold);
           lines.forEach((line, li) => {
-            this.pdf.text(line, tx, this.y + 5 + li * lineH, {
+            this.pdf.text(line, tx, this.y + 4 + li * lineH, {
               size: cellSize,
               bold,
               color,
@@ -211,24 +228,27 @@ export class FlowDoc {
             bold,
             color,
             align: col.align === "right" ? "right" : "left",
-            maxWidth: col.width - 12,
+            maxWidth: col.width - 10,
           });
         }
         const sub = opts.subline?.(ri, ci);
         if (sub) {
-          const linesUsed = wrap ? wrapText(row[ci] ?? "", col.width - 12, cellSize, bold).length || 1 : 1;
+          const linesUsed = wrap ? wrapText(row[ci] ?? "", col.width - 10, cellSize, bold).length || 1 : 1;
           this.pdf.text(sub, tx, this.y + 6 + linesUsed * lineH, {
             size: 7,
             color: this.theme.muted,
             align: col.align === "right" ? "right" : "left",
-            maxWidth: col.width - 12,
+            maxWidth: col.width - 10,
           });
         }
+        strokeGrid(cx, this.y, col.width, rh);
         cx += col.width;
       });
-      this.pdf.stroke(this.theme.line);
-      this.pdf.lineWidth(0.4);
-      this.pdf.line(this.marginX, this.y + rh, this.marginX + w, this.y + rh);
+      if (!grid) {
+        this.pdf.stroke(this.theme.line);
+        this.pdf.lineWidth(0.4);
+        this.pdf.line(this.marginX, this.y + rh, this.marginX + w, this.y + rh);
+      }
       this.y += rh;
     });
     this.y += opts.gapAfter ?? 14;

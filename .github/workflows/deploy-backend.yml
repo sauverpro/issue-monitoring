@@ -128,6 +128,7 @@ jobs:
             if echo "$HEALTH" | grep -q '"ok":true'; then
               echo ""
               echo "✅ Deployment successful!"
+              echo "   Current-quarter executive + partner PDFs generate ~8s after API start."
             else
               echo ""
               echo "❌ Health check failed! Rolling back..."

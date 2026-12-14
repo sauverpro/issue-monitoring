@@ -121,12 +121,15 @@ describe("monitor executive report PDF", () => {
     assert.ok(body.includes("API Performance"));
     assert.ok(body.includes("Recommendations"));
     assert.ok(body.includes("Success criteria"));
-    assert.ok(body.includes("Report at a Glance"));
     assert.ok(body.includes("Glossary"));
     assert.ok(body.includes("Marketplace"));
+    assert.ok(body.includes("Organization"));
+    assert.ok(body.includes("Rwanda ICT Chamber"));
     const pageCountMatch = body.match(/\/Count (\d+)/);
     assert.ok(pageCountMatch, "expected a page count in the PDF");
-    assert.ok(Number(pageCountMatch![1]) >= 6, "expected the narrative content to span multiple pages");
+    assert.ok(Number(pageCountMatch![1]) >= 4, "expected the narrative content to span multiple pages");
+    assert.ok(body.includes("/FlateDecode"), "partner PNG logos should be embedded");
+    assert.ok((body.match(/\/Subtype \/Image/g) ?? []).length >= 4, "all four partner logos should be embedded");
   });
 
   it("adds the feature adoption, feedback and releases section when product data is given", () => {

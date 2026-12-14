@@ -1,0 +1,2039 @@
+{
+  "meta": {
+    "organization": "Rwanda ICT Chamber",
+    "platform": "KoraLink (koralink.org / djyh.rw)",
+    "application": "Marketplace",
+    "period": "Q4 2026 (1 October – 14 December 2026)",
+    "periodNote": "Q4 is still in progress; figures are through 14 December 2026 (Africa/Kigali).",
+    "reportDate": "14 December 2026",
+    "preparedBy": "System Administrator & Infrastructure",
+    "days": 75,
+    "hours": 1800,
+    "targets": {
+      "phase": "Pilot",
+      "overall": 0.9,
+      "core": 0.95,
+      "thirdParty": 0.9,
+      "longTerm": 0.995,
+      "coreServices": [
+        "KORALINK",
+        "MVEND",
+        "DDIN",
+        "INTEGRA"
+      ]
+    }
+  },
+  "overview": {
+    "users": {
+      "value": 56,
+      "previous": 2173,
+      "delta": -97.42291762540268,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        26,
+        16,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "sessions": {
+      "value": 163,
+      "previous": 9052,
+      "delta": -98.19929297392841,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        28,
+        77,
+        40,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "actions": {
+      "value": 280,
+      "previous": 14675,
+      "delta": -98.09199318568996,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        132,
+        124,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "apiRequests": {
+      "value": 1332,
+      "previous": 74746,
+      "delta": -98.21796484092793,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        304,
+        608,
+        305,
+        115,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": {
+      "value": 194,
+      "previous": 16037,
+      "delta": -98.79029743717653,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        44,
+        69,
+        50,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "avgLatencyMs": {
+      "value": 7925,
+      "previous": 37275,
+      "delta": -78.73910127431255,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18378,
+        2727,
+        1806,
+        24006,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "avgDurationMs": {
+      "value": 203620,
+      "previous": 585631,
+      "delta": -65.23066572637036,
+      "sparkline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        135179,
+        157143,
+        400425,
+        71556,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "quality": {
+    "totalRequests": 1332,
+    "incomplete": 194,
+    "serviceAvailability": 0.9834834834834835,
+    "serviceFailureRate": 0.016516516516516516,
+    "clientRejectionRate": 0.01876876876876877,
+    "testTraffic": {
+      "requests": 100,
+      "failed": 100
+    },
+    "login": {
+      "attempts": 41,
+      "failed": 20,
+      "usersFailed": 7,
+      "usersFailedRepeatedly": 2
+    },
+    "sessionsCompletedWork": 115,
+    "sessionsTotal": 163,
+    "usersTotal": 111,
+    "loginLoopSessions": 6,
+    "causes": [
+      {
+        "cause": "auth",
+        "count": 23,
+        "users": 8,
+        "share": 0.11855670103092783
+      },
+      {
+        "cause": "client",
+        "count": 2,
+        "users": 1,
+        "share": 0.010309278350515464
+      },
+      {
+        "cause": "server",
+        "count": 0,
+        "users": 0,
+        "share": 0
+      },
+      {
+        "cause": "network",
+        "count": 22,
+        "users": 10,
+        "share": 0.1134020618556701
+      },
+      {
+        "cause": "unclassified",
+        "count": 147,
+        "users": 36,
+        "share": 0.7577319587628866
+      }
+    ],
+    "byService": [
+      {
+        "service": "KORALINK",
+        "requests": 1205,
+        "incomplete": 159,
+        "serviceFailures": 14,
+        "clientRejections": 25,
+        "noStatus": 120,
+        "availability": 0.9883817427385893,
+        "incompleteRate": 0.13195020746887967,
+        "p50Ms": 790,
+        "p95Ms": 7360,
+        "p99Ms": 323356,
+        "users": 114,
+        "usersAffected": 37
+      },
+      {
+        "service": "INTEGRA",
+        "requests": 76,
+        "incomplete": 31,
+        "serviceFailures": 8,
+        "clientRejections": 0,
+        "noStatus": 23,
+        "availability": 0.8947368421052632,
+        "incompleteRate": 0.40789473684210525,
+        "p50Ms": 2346,
+        "p95Ms": 42640,
+        "p99Ms": 170442,
+        "users": 53,
+        "usersAffected": 19
+      },
+      {
+        "service": "MVEND",
+        "requests": 51,
+        "incomplete": 4,
+        "serviceFailures": 0,
+        "clientRejections": 0,
+        "noStatus": 4,
+        "availability": 1,
+        "incompleteRate": 0.0784313725490196,
+        "p50Ms": 2004,
+        "p95Ms": 4607,
+        "p99Ms": 5766,
+        "users": 7,
+        "usersAffected": 3
+      }
+    ]
+  },
+  "core": {
+    "requests": 1205,
+    "successful": 1046,
+    "fiveXx": 0,
+    "incomplete": 134,
+    "clientLogin": 25,
+    "successPct": 86.8,
+    "p50Ms": 790,
+    "p95Ms": 7359.799999999999,
+    "p99Ms": 323355.56000000937
+  },
+  "monthlyAll": [
+    {
+      "month": "2026-10",
+      "requests": 1332,
+      "successful": 1138,
+      "serviceFailures": 22,
+      "fiveXx": 0,
+      "incomplete": 147,
+      "clientLogin": 25
+    }
+  ],
+  "monthlyCore": [
+    {
+      "month": "2026-10",
+      "requests": 1205,
+      "successful": 1046,
+      "fiveXx": 0,
+      "incomplete": 134,
+      "clientLogin": 25
+    }
+  ],
+  "activity": {
+    "months": [
+      {
+        "month": "2026-10",
+        "activeUsers": 56,
+        "sessions": 163,
+        "actions": 280,
+        "requests": 1332,
+        "successful": 1138,
+        "serviceFailures": 22,
+        "clientRejections": 25
+      }
+    ],
+    "weeks": [
+      {
+        "week": "2026-10-12",
+        "activeUsers": 56,
+        "requests": 1332,
+        "successful": 1138,
+        "serviceFailures": 22
+      }
+    ],
+    "hours": [
+      {
+        "hour": 0,
+        "requests": 0,
+        "incomplete": 0
+      },
+      {
+        "hour": 1,
+        "requests": 16,
+        "incomplete": 1
+      },
+      {
+        "hour": 2,
+        "requests": 0,
+        "incomplete": 0
+      },
+      {
+        "hour": 3,
+        "requests": 0,
+        "incomplete": 0
+      },
+      {
+        "hour": 4,
+        "requests": 0,
+        "incomplete": 0
+      },
+      {
+        "hour": 5,
+        "requests": 0,
+        "incomplete": 0
+      },
+      {
+        "hour": 6,
+        "requests": 53,
+        "incomplete": 2
+      },
+      {
+        "hour": 7,
+        "requests": 104,
+        "incomplete": 26
+      },
+      {
+        "hour": 8,
+        "requests": 116,
+        "incomplete": 16
+      },
+      {
+        "hour": 9,
+        "requests": 35,
+        "incomplete": 9
+      },
+      {
+        "hour": 10,
+        "requests": 86,
+        "incomplete": 17
+      },
+      {
+        "hour": 11,
+        "requests": 116,
+        "incomplete": 22
+      },
+      {
+        "hour": 12,
+        "requests": 69,
+        "incomplete": 12
+      },
+      {
+        "hour": 13,
+        "requests": 81,
+        "incomplete": 19
+      },
+      {
+        "hour": 14,
+        "requests": 106,
+        "incomplete": 3
+      },
+      {
+        "hour": 15,
+        "requests": 65,
+        "incomplete": 7
+      },
+      {
+        "hour": 16,
+        "requests": 133,
+        "incomplete": 16
+      },
+      {
+        "hour": 17,
+        "requests": 177,
+        "incomplete": 31
+      },
+      {
+        "hour": 18,
+        "requests": 48,
+        "incomplete": 0
+      },
+      {
+        "hour": 19,
+        "requests": 27,
+        "incomplete": 0
+      },
+      {
+        "hour": 20,
+        "requests": 80,
+        "incomplete": 13
+      },
+      {
+        "hour": 21,
+        "requests": 20,
+        "incomplete": 0
+      },
+      {
+        "hour": 22,
+        "requests": 0,
+        "incomplete": 0
+      },
+      {
+        "hour": 23,
+        "requests": 0,
+        "incomplete": 0
+      }
+    ],
+    "operations": [
+      {
+        "service": "INTEGRA",
+        "method": "GET",
+        "path": "/intelligrapi/getcustomertransactions",
+        "requests": 76,
+        "successful": 45,
+        "serviceFailures": 8,
+        "clientRejections": 0,
+        "p95Ms": 42640,
+        "users": 53
+      },
+      {
+        "service": "KORALINK",
+        "method": "GET",
+        "path": "/api/v1/dcc/stock",
+        "requests": 166,
+        "successful": 146,
+        "serviceFailures": 2,
+        "clientRejections": 5,
+        "p95Ms": 7111,
+        "users": 56
+      },
+      {
+        "service": "KORALINK",
+        "method": "GET",
+        "path": "/api/v1/stock-orders",
+        "requests": 128,
+        "successful": 108,
+        "serviceFailures": 4,
+        "clientRejections": 2,
+        "p95Ms": 4063,
+        "users": 56
+      },
+      {
+        "service": "KORALINK",
+        "method": "GET",
+        "path": "/api/v1/communications/mine",
+        "requests": 106,
+        "successful": 89,
+        "serviceFailures": 1,
+        "clientRejections": 4,
+        "p95Ms": 7359,
+        "users": 56
+      },
+      {
+        "service": "KORALINK",
+        "method": "GET",
+        "path": "/api/v1/coupon-codes/mine",
+        "requests": 93,
+        "successful": 75,
+        "serviceFailures": 1,
+        "clientRejections": 5,
+        "p95Ms": 9834,
+        "users": 56
+      },
+      {
+        "service": "KORALINK",
+        "method": "GET",
+        "path": "/api/v1/dcc/sales",
+        "requests": 86,
+        "successful": 68,
+        "serviceFailures": 2,
+        "clientRejections": 4,
+        "p95Ms": 11954,
+        "users": 56
+      },
+      {
+        "service": "KORALINK",
+        "method": "GET",
+        "path": "/api/v1/agent-merchants-list",
+        "requests": 81,
+        "successful": 81,
+        "serviceFailures": 0,
+        "clientRejections": 0,
+        "p95Ms": 1233,
+        "users": 26
+      },
+      {
+        "service": "MVEND",
+        "method": "GET",
+        "path": "/wallet/balance/{id}",
+        "requests": 22,
+        "successful": 20,
+        "serviceFailures": 0,
+        "clientRejections": 0,
+        "p95Ms": 3393,
+        "users": 7
+      },
+      {
+        "service": "MVEND",
+        "method": "GET",
+        "path": "/wallet/history/{id}",
+        "requests": 14,
+        "successful": 13,
+        "serviceFailures": 0,
+        "clientRejections": 0,
+        "p95Ms": 5459,
+        "users": 6
+      },
+      {
+        "service": "MVEND",
+        "method": "GET",
+        "path": "/wallet/{id}",
+        "requests": 11,
+        "successful": 11,
+        "serviceFailures": 0,
+        "clientRejections": 0,
+        "p95Ms": 4035,
+        "users": 6
+      },
+      {
+        "service": "MVEND",
+        "method": "POST",
+        "path": "/transfer/validatesend",
+        "requests": 4,
+        "successful": 3,
+        "serviceFailures": 0,
+        "clientRejections": 0,
+        "p95Ms": 2376,
+        "users": 1
+      }
+    ],
+    "logins": {
+      "attempts": 41,
+      "succeeded": 21,
+      "users": 15
+    }
+  },
+  "incidents": {
+    "summary": {
+      "total": 221,
+      "openNow": 0,
+      "bySeverity": {
+        "P3": 63,
+        "P1": 127,
+        "P2": 31
+      },
+      "meanResolutionMinutes": 111.08261048265459,
+      "medianResolutionMinutes": 9.9572,
+      "p90ResolutionMinutes": 9.98035,
+      "downtimeMinutes": 24549.256916666676,
+      "longestMinutes": 7179.870783333334,
+      "autoResolvedShare": 1,
+      "manuallyResolved": 0,
+      "usersAffected": 460
+    },
+    "byService": [
+      {
+        "service": "DDIN",
+        "label": "DDIN Digital Services API",
+        "payment": false,
+        "thresholdPct": 5,
+        "incidents": 1,
+        "downtimeMinutes": 4.967116666666667,
+        "availability": 0.9999540081790053,
+        "medianResolutionMinutes": 4.967116666666667,
+        "meanResolutionMinutes": 4.967116666666667,
+        "longestMinutes": 4.967116666666667,
+        "bySeverity": {
+          "P1": 1
+        },
+        "lastIncidentAt": "2026-10-19T08:05:57.854Z"
+      },
+      {
+        "service": "MVEND",
+        "label": "MVEND / Gwiza Payments API",
+        "payment": true,
+        "thresholdPct": 2,
+        "incidents": 27,
+        "downtimeMinutes": 7518.148716666667,
+        "availability": 0.9303875118719733,
+        "medianResolutionMinutes": 9.949,
+        "meanResolutionMinutes": 278.44995246913584,
+        "longestMinutes": 7179.870783333334,
+        "bySeverity": {
+          "P1": 21,
+          "P2": 4,
+          "P3": 2
+        },
+        "lastIncidentAt": "2026-12-14T13:15:25.267Z"
+      },
+      {
+        "service": "KORALINK",
+        "label": "Koralink Core API",
+        "payment": false,
+        "thresholdPct": 5,
+        "incidents": 131,
+        "downtimeMinutes": 9199.02763333333,
+        "availability": 0.9148238181967321,
+        "medianResolutionMinutes": 9.958983333333334,
+        "meanResolutionMinutes": 70.22158498727737,
+        "longestMinutes": 7179.853116666667,
+        "bySeverity": {
+          "P3": 61,
+          "P1": 57,
+          "P2": 13
+        },
+        "lastIncidentAt": "2026-12-14T13:28:11.878Z"
+      },
+      {
+        "service": "INTEGRA",
+        "label": "Integra / Intelligra API",
+        "payment": false,
+        "thresholdPct": 5,
+        "incidents": 62,
+        "downtimeMinutes": 7827.113449999999,
+        "availability": 0.9275267273036307,
+        "medianResolutionMinutes": 9.957716666666666,
+        "meanResolutionMinutes": 126.24376532258064,
+        "longestMinutes": 7179.83565,
+        "bySeverity": {
+          "P1": 48,
+          "P2": 14
+        },
+        "lastIncidentAt": "2026-12-14T13:10:25.206Z"
+      },
+      {
+        "service": "RESOLVEIT",
+        "label": "ResolveIt Ticketing API",
+        "payment": false,
+        "thresholdPct": 5,
+        "incidents": 0,
+        "downtimeMinutes": 0,
+        "availability": 1,
+        "medianResolutionMinutes": null,
+        "meanResolutionMinutes": null,
+        "longestMinutes": null,
+        "bySeverity": {},
+        "lastIncidentAt": null
+      }
+    ]
+  },
+  "dashboard": {
+    "hasEvents": true,
+    "targets": {
+      "phase": "Pilot",
+      "overall": 0.9,
+      "longTerm": 0.995
+    },
+    "health": {
+      "status": "healthy",
+      "availability": 0.9834834834834835,
+      "availabilityDelta": 5.0133659844811,
+      "avgLatencyMs": 7925,
+      "latencyDelta": -78.73910127431255,
+      "errorRate": 0.016516516516516516,
+      "errorRateDelta": -73.97673812092025
+    },
+    "kpis": {
+      "users": 56,
+      "sessions": 163,
+      "actions": 280,
+      "apiRequests": 1332,
+      "errors": 22,
+      "usersDelta": -97.42291762540268,
+      "sessionsDelta": -98.19929297392841,
+      "actionsDelta": -98.09199318568996,
+      "apisDelta": -98.21796484092793,
+      "errorsDelta": -99.53625632377741
+    },
+    "activity": [
+      {
+        "label": "2026-10-15",
+        "count": 132
+      },
+      {
+        "label": "2026-10-16",
+        "count": 124
+      },
+      {
+        "label": "2026-10-17",
+        "count": 24
+      }
+    ],
+    "activityUnit": "day",
+    "apiOutcomes": {
+      "success": 1138,
+      "clientFailure": 172,
+      "serverError": 0,
+      "network": 22
+    },
+    "apiOps": [
+      {
+        "service": "KORALINK",
+        "host": "djyh.rw",
+        "total": 1205,
+        "success": 1046,
+        "clientFailure": 145,
+        "serverError": 0,
+        "network": 14,
+        "status": "healthy"
+      },
+      {
+        "service": "INTEGRA",
+        "host": "rw-prod.intelligra.io",
+        "total": 76,
+        "success": 45,
+        "clientFailure": 23,
+        "serverError": 0,
+        "network": 8,
+        "status": "degraded"
+      },
+      {
+        "service": "MVEND",
+        "host": "openapi.gwiza.tech",
+        "total": 51,
+        "success": 47,
+        "clientFailure": 4,
+        "serverError": 0,
+        "network": 0,
+        "status": "healthy"
+      }
+    ],
+    "apiRequestOutcomes": [
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/stock",
+        "success": 146,
+        "clientFailure": 18,
+        "serverError": 0,
+        "network": 2,
+        "lastSeen": "2026-10-17T10:23:09.000Z",
+        "total": 166
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/stock-orders",
+        "success": 108,
+        "clientFailure": 16,
+        "serverError": 0,
+        "network": 4,
+        "lastSeen": "2026-10-17T10:23:02.000Z",
+        "total": 128
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/communications/mine",
+        "success": 89,
+        "clientFailure": 16,
+        "serverError": 0,
+        "network": 1,
+        "lastSeen": "2026-10-17T10:23:02.000Z",
+        "total": 106
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/coupon-codes/mine",
+        "success": 75,
+        "clientFailure": 17,
+        "serverError": 0,
+        "network": 1,
+        "lastSeen": "2026-10-17T10:23:02.000Z",
+        "total": 93
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/sales",
+        "success": 68,
+        "clientFailure": 16,
+        "serverError": 0,
+        "network": 2,
+        "lastSeen": "2026-10-17T10:23:02.000Z",
+        "total": 86
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/agent-merchants-list",
+        "success": 81,
+        "clientFailure": 0,
+        "serverError": 0,
+        "network": 0,
+        "lastSeen": "2026-10-17T10:23:24.000Z",
+        "total": 81
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/integration",
+        "success": 61,
+        "clientFailure": 17,
+        "serverError": 0,
+        "network": 1,
+        "lastSeen": "2026-10-17T10:23:00.000Z",
+        "total": 79
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/vouchers/request",
+        "success": 74,
+        "clientFailure": 2,
+        "serverError": 0,
+        "network": 2,
+        "lastSeen": "2026-10-17T10:23:02.000Z",
+        "total": 78
+      },
+      {
+        "method": "GET",
+        "path": "/intelligrapi/getcustomertransactions",
+        "success": 45,
+        "clientFailure": 23,
+        "serverError": 0,
+        "network": 8,
+        "lastSeen": "2026-10-17T10:23:03.000Z",
+        "total": 76
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/loan-charges",
+        "success": 66,
+        "clientFailure": 2,
+        "serverError": 0,
+        "network": 1,
+        "lastSeen": "2026-10-17T10:23:02.000Z",
+        "total": 69
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/stock-orders/preview",
+        "success": 56,
+        "clientFailure": 12,
+        "serverError": 0,
+        "network": 0,
+        "lastSeen": "2026-10-17T10:24:55.000Z",
+        "total": 68
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/voucher-balance",
+        "success": 64,
+        "clientFailure": 1,
+        "serverError": 0,
+        "network": 0,
+        "lastSeen": "2026-10-17T10:23:27.000Z",
+        "total": 65
+      }
+    ],
+    "topProblems": [
+      {
+        "method": "GET",
+        "path": "/intelligrapi/getcustomertransactions",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 23,
+        "usersAffected": 12,
+        "sessionsAffected": 14,
+        "firstSeen": "2026-10-14T14:48:41.000Z",
+        "lastSeen": "2026-10-16T23:17:31.000Z",
+        "avgLatencyMs": 10998,
+        "errorRate": 0.3026315789473684,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 20,
+        "usersAffected": 7,
+        "sessionsAffected": 8,
+        "firstSeen": "2026-10-14T15:23:03.000Z",
+        "lastSeen": "2026-10-17T07:17:09.000Z",
+        "avgLatencyMs": 1208,
+        "errorRate": 0.4878048780487805,
+        "severity": "medium",
+        "impact": {
+          "score": 0.125,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/integration",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 14,
+        "usersAffected": 2,
+        "sessionsAffected": 13,
+        "firstSeen": "2026-10-14T14:42:08.000Z",
+        "lastSeen": "2026-10-17T09:55:17.000Z",
+        "avgLatencyMs": 3282,
+        "errorRate": 0.17721518987341772,
+        "severity": "medium",
+        "impact": {
+          "score": 0.03571428571428571,
+          "label": "MEDIUM"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/stock-orders",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 14,
+        "usersAffected": 12,
+        "sessionsAffected": 13,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:55:18.000Z",
+        "avgLatencyMs": 2125,
+        "errorRate": 0.109375,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/stock",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 13,
+        "usersAffected": 12,
+        "sessionsAffected": 12,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:29:47.000Z",
+        "avgLatencyMs": 4518,
+        "errorRate": 0.0783132530120482,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      }
+    ],
+    "funnel": [
+      {
+        "screen": "DCC Dashboard Access",
+        "users": 28,
+        "conversion": 1
+      }
+    ]
+  },
+  "problems": {
+    "summary": {
+      "totalErrors": 194,
+      "totalErrorsDelta": -98.79029743717653,
+      "usersAffected": 35,
+      "usersAffectedDelta": -97.83415841584159,
+      "errors5xx": 0,
+      "errors5xxDelta": -100,
+      "clientFailures": 172,
+      "clientFailuresDelta": -98.47693261312317,
+      "networkErrors": 22,
+      "networkErrorsDelta": -99.49610627576729,
+      "critical": 0,
+      "usersInRange": 56
+    },
+    "priority": {
+      "critical": 0,
+      "high": 0,
+      "medium": 34,
+      "low": 0
+    },
+    "errors": [
+      {
+        "method": "GET",
+        "path": "/intelligrapi/getcustomertransactions",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 23,
+        "usersAffected": 12,
+        "sessionsAffected": 14,
+        "firstSeen": "2026-10-14T14:48:41.000Z",
+        "lastSeen": "2026-10-16T23:17:31.000Z",
+        "avgLatencyMs": 10998,
+        "errorRate": 0.3026315789473684,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 20,
+        "usersAffected": 7,
+        "sessionsAffected": 8,
+        "firstSeen": "2026-10-14T15:23:03.000Z",
+        "lastSeen": "2026-10-17T07:17:09.000Z",
+        "avgLatencyMs": 1208,
+        "errorRate": 0.4878048780487805,
+        "severity": "medium",
+        "impact": {
+          "score": 0.125,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users/me/integration",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 14,
+        "usersAffected": 2,
+        "sessionsAffected": 13,
+        "firstSeen": "2026-10-14T14:42:08.000Z",
+        "lastSeen": "2026-10-17T09:55:17.000Z",
+        "avgLatencyMs": 3282,
+        "errorRate": 0.17721518987341772,
+        "severity": "medium",
+        "impact": {
+          "score": 0.03571428571428571,
+          "label": "MEDIUM"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/stock-orders",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 14,
+        "usersAffected": 12,
+        "sessionsAffected": 13,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:55:18.000Z",
+        "avgLatencyMs": 2125,
+        "errorRate": 0.109375,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/stock",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 13,
+        "usersAffected": 12,
+        "sessionsAffected": 12,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:29:47.000Z",
+        "avgLatencyMs": 4518,
+        "errorRate": 0.0783132530120482,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/coupon-codes/mine",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 12,
+        "usersAffected": 11,
+        "sessionsAffected": 11,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:29:47.000Z",
+        "avgLatencyMs": 3647,
+        "errorRate": 0.12903225806451613,
+        "severity": "medium",
+        "impact": {
+          "score": 0.19642857142857142,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/communications/mine",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 12,
+        "usersAffected": 12,
+        "sessionsAffected": 12,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:55:18.000Z",
+        "avgLatencyMs": 2374,
+        "errorRate": 0.11320754716981132,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/sales",
+        "statusCode": 0,
+        "failureReason": "internal_error",
+        "resultClass": "client_failure",
+        "occurrences": 12,
+        "usersAffected": 12,
+        "sessionsAffected": 12,
+        "firstSeen": "2026-10-14T14:42:10.000Z",
+        "lastSeen": "2026-10-17T09:55:18.000Z",
+        "avgLatencyMs": 3116,
+        "errorRate": 0.13953488372093023,
+        "severity": "medium",
+        "impact": {
+          "score": 0.21428571428571427,
+          "label": "HIGH"
+        }
+      }
+    ]
+  },
+  "performance": {
+    "kpis": {
+      "avgLatencyMs": 7925,
+      "avgDelta": -78.73910127431255,
+      "p95Ms": 7699,
+      "p95Delta": -2.0234156273861035,
+      "p99Ms": 266181,
+      "p99Delta": 349.9188668402015,
+      "slowApis": 40,
+      "slowDelta": -97.71689497716895
+    },
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/v1/stock-orders/preview",
+        "total": 68,
+        "avgLatencyMs": 64395,
+        "p95Ms": 711110,
+        "p99Ms": 972602,
+        "maxLatencyMs": 1320349
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/voucher-balance",
+        "total": 65,
+        "avgLatencyMs": 14182,
+        "p95Ms": 2967,
+        "p99Ms": 298499,
+        "maxLatencyMs": 814870
+      },
+      {
+        "method": "GET",
+        "path": "/intelligrapi/getcustomertransactions",
+        "total": 76,
+        "avgLatencyMs": 11286,
+        "p95Ms": 42640,
+        "p99Ms": 170442,
+        "maxLatencyMs": 333807
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/vouchers/request",
+        "total": 78,
+        "avgLatencyMs": 6851,
+        "p95Ms": 11643,
+        "p99Ms": 128434,
+        "maxLatencyMs": 333715
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/loan-charges",
+        "total": 69,
+        "avgLatencyMs": 6692,
+        "p95Ms": 11457,
+        "p99Ms": 132503,
+        "maxLatencyMs": 333659
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/coupon-codes/mine",
+        "total": 93,
+        "avgLatencyMs": 6178,
+        "p95Ms": 9834,
+        "p99Ms": 96676,
+        "maxLatencyMs": 333989
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/dcc/sales",
+        "total": 86,
+        "avgLatencyMs": 5847,
+        "p95Ms": 11954,
+        "p99Ms": 91013,
+        "maxLatencyMs": 333813
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/communications/mine",
+        "total": 106,
+        "avgLatencyMs": 5417,
+        "p95Ms": 7359,
+        "p99Ms": 72916,
+        "maxLatencyMs": 334058
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/stock-orders",
+        "total": 128,
+        "avgLatencyMs": 4318,
+        "p95Ms": 4063,
+        "p99Ms": 51885,
+        "maxLatencyMs": 333938
+      },
+      {
+        "method": "GET",
+        "path": "/wallet/history/6122",
+        "total": 6,
+        "avgLatencyMs": 4119,
+        "p95Ms": 6276,
+        "p99Ms": 6684,
+        "maxLatencyMs": 6786
+      }
+    ]
+  },
+  "behavior": {
+    "screens": [
+      {
+        "screen": "DCC Dashboard Access",
+        "views": 48,
+        "users": 25
+      },
+      {
+        "screen": "Login Screen Setup",
+        "views": 44,
+        "users": 25
+      },
+      {
+        "screen": "Login Screen",
+        "views": 44,
+        "users": 19
+      },
+      {
+        "screen": "/",
+        "views": 40,
+        "users": 21
+      },
+      {
+        "screen": "/record-sale",
+        "views": 10,
+        "users": 1
+      },
+      {
+        "screen": "/inventory",
+        "views": 7,
+        "users": 3
+      },
+      {
+        "screen": "/request-product",
+        "views": 5,
+        "users": 2
+      },
+      {
+        "screen": "/wallet",
+        "views": 4,
+        "users": 1
+      },
+      {
+        "screen": "/product-requests",
+        "views": 2,
+        "users": 1
+      },
+      {
+        "screen": "/request-product/cmtmpere00000idymjwolpit6",
+        "views": 2,
+        "users": 2
+      }
+    ],
+    "journeys": [
+      {
+        "path": [
+          "Login Screen",
+          "/",
+          "DCC Dashboard Access"
+        ],
+        "count": 10,
+        "pct": 0.2127659574468085
+      },
+      {
+        "path": [
+          "Login Screen",
+          "/",
+          "DCC Dashboard Access",
+          "Login Screen Setup",
+          "Login Screen",
+          "Login Screen Setup"
+        ],
+        "count": 3,
+        "pct": 0.06382978723404255
+      },
+      {
+        "path": [
+          "/",
+          "Login Screen",
+          "DCC Dashboard Access"
+        ],
+        "count": 1,
+        "pct": 0.02127659574468085
+      },
+      {
+        "path": [
+          "Login Screen",
+          "/",
+          "DCC Dashboard Access",
+          "/wallet",
+          "DCC Dashboard Access",
+          "/"
+        ],
+        "count": 1,
+        "pct": 0.02127659574468085
+      },
+      {
+        "path": [
+          "/",
+          "DCC Dashboard Access",
+          "/"
+        ],
+        "count": 1,
+        "pct": 0.02127659574468085
+      },
+      {
+        "path": [
+          "DCC Dashboard Access",
+          "Login Screen Setup",
+          "Login Screen",
+          "Login Screen Setup",
+          "Login Screen",
+          "DCC Dashboard Access"
+        ],
+        "count": 1,
+        "pct": 0.02127659574468085
+      },
+      {
+        "path": [
+          "/",
+          "DCC Dashboard Access",
+          "/",
+          "/record-sale",
+          "/",
+          "/record-sale"
+        ],
+        "count": 1,
+        "pct": 0.02127659574468085
+      },
+      {
+        "path": [
+          "/",
+          "DCC Dashboard Access",
+          "/record-sale",
+          "DCC Dashboard Access",
+          "/",
+          "/record-sale"
+        ],
+        "count": 1,
+        "pct": 0.02127659574468085
+      }
+    ],
+    "sessionsSampled": 47
+  },
+  "funnels": {
+    "steps": [
+      {
+        "screen": "DCC Dashboard Access",
+        "users": 28,
+        "conversion": 1
+      }
+    ],
+    "transitions": [
+      {
+        "from": "/",
+        "to": "/record-sale",
+        "count": 10
+      },
+      {
+        "from": "/record-sale",
+        "to": "/",
+        "count": 8
+      },
+      {
+        "from": "/",
+        "to": "/inventory",
+        "count": 6
+      },
+      {
+        "from": "/",
+        "to": "/wallet",
+        "count": 4
+      },
+      {
+        "from": "/wallet",
+        "to": "/",
+        "count": 3
+      },
+      {
+        "from": "/",
+        "to": "/digital-services",
+        "count": 2
+      },
+      {
+        "from": "/inventory",
+        "to": "/product-requests",
+        "count": 2
+      },
+      {
+        "from": "/inventory",
+        "to": "/request-product",
+        "count": 2
+      },
+      {
+        "from": "/request-product",
+        "to": "/request-product/cmtmpere00000idymjwolpit6",
+        "count": 2
+      },
+      {
+        "from": "/request-product/cmtmpere00000idymjwolpit6",
+        "to": "/request-product",
+        "count": 2
+      },
+      {
+        "from": "/digital-services",
+        "to": "/digital-services/ddin",
+        "count": 1
+      },
+      {
+        "from": "/request-product",
+        "to": "/",
+        "count": 1
+      },
+      {
+        "from": "/request-product",
+        "to": "/inventory",
+        "count": 1
+      },
+      {
+        "from": "/request-product",
+        "to": "/request-product/cmj9ppqvq0000ox7ihthoh656",
+        "count": 1
+      },
+      {
+        "from": "/sales-history",
+        "to": "/",
+        "count": 1
+      },
+      {
+        "from": "/inventory",
+        "to": "/",
+        "count": 1
+      },
+      {
+        "from": "/request-product/cmj9ppqvq0000ox7ihthoh656",
+        "to": "/request-product",
+        "count": 1
+      },
+      {
+        "from": "/",
+        "to": "/sales-history",
+        "count": 1
+      },
+      {
+        "from": "/product-requests",
+        "to": "/",
+        "count": 1
+      }
+    ],
+    "conversion": 1,
+    "dropoff": null
+  },
+  "retention": {
+    "days": 76
+  },
+  "hotspots": [
+    {
+      "method": "POST",
+      "path": "/api/v1/stock-orders/preview",
+      "requests": 68,
+      "avgMs": 64395,
+      "p95Ms": 711110,
+      "p99Ms": 972602,
+      "maxMs": 1320349
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dcc/voucher-balance",
+      "requests": 65,
+      "avgMs": 14182,
+      "p95Ms": 2967,
+      "p99Ms": 298499,
+      "maxMs": 814870
+    },
+    {
+      "method": "GET",
+      "path": "/intelligrapi/{id}",
+      "requests": 76,
+      "avgMs": 11286,
+      "p95Ms": 42640,
+      "p99Ms": 170442,
+      "maxMs": 333807
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vouchers/request",
+      "requests": 78,
+      "avgMs": 6851,
+      "p95Ms": 11643,
+      "p99Ms": 128434,
+      "maxMs": 333715
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/loan-charges",
+      "requests": 69,
+      "avgMs": 6692,
+      "p95Ms": 11457,
+      "p99Ms": 132503,
+      "maxMs": 333659
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/coupon-codes/mine",
+      "requests": 93,
+      "avgMs": 6178,
+      "p95Ms": 9834,
+      "p99Ms": 96676,
+      "maxMs": 333989
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dcc/sales",
+      "requests": 86,
+      "avgMs": 5847,
+      "p95Ms": 11954,
+      "p99Ms": 91013,
+      "maxMs": 333813
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/communications/mine",
+      "requests": 106,
+      "avgMs": 5417,
+      "p95Ms": 7359,
+      "p99Ms": 72916,
+      "maxMs": 334058
+    }
+  ],
+  "files": {
+    "executive": "monitor-executive-report-Marketplace-2026-09-30.pdf",
+    "partner": "partner-review-report-Marketplace-2026-09-30.pdf"
+  }
+}

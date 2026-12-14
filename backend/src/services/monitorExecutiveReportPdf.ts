@@ -1,14 +1,13 @@
 /**
  * Executive & Operational Monitoring Report (portrait, partner-ready).
  *
- * Layout follows the hand-finished July–September 2026 report: dark cover,
- * one-page "Report at a Glance", five short sections and a glossary. Content
+ * Layout follows the hand-finished July–September 2026 report: partner logos
+ * in the header, title + meta table, flowing sections and a glossary. Content
  * applies the reviewers' feedback: incomplete requests are split by cause and
  * reliability is judged on server-side failures only; retention and screen-name
  * evidence carry explicit quality caveats; engagement is discounted for retries;
  * one rating vocabulary (Healthy / Watch / Critical) is used everywhere.
  */
-import { readFileSync } from "fs";
 import type { Pool } from "pg";
 import type { DateRange } from "./monitorJourney.js";
 import {
@@ -32,8 +31,49 @@ import {
   type ResolvedHealth,
   type Retention,
 } from "./monitorReportPdf.js";
-import { A4_PORTRAIT, SimplePdf, hexColor, measureText, mixColor, readJpeg, wrapText, type PdfColor, type PdfImage } from "./simplePdf.js";
+import { A4_PORTRAIT, SimplePdf, hexColor } from "./simplePdf.js";
 import { FlowDoc } from "./flowPdf.js";
+import {
+  CAUSE_SHORT,
+  CAUSE_TONE,
+  CONTENT_BOTTOM,
+  CONTENT_TOP,
+  MARGIN,
+  MOCK_PATH,
+  NAVY,
+  SERVICE_COL,
+  THEME,
+  TONE,
+  barFigure,
+  bullets,
+  cardRow,
+  causeCount,
+  chrome,
+  cols,
+  dayIso,
+  displayPath,
+  displayScreen,
+  drawTitleBlock,
+  minutes,
+  toneFromStatus,
+  note,
+  paintFooter,
+  paintPage,
+  pairedHBars,
+  pct,
+  periodLabel,
+  realServices,
+  seconds,
+  sectionTitle,
+  serviceName,
+  shortScreen,
+  subTitle,
+  svcName,
+  threeColumns,
+  type Status,
+  type ToneKey,
+} from "./reportKit.js";
+export { periodLabel, serviceName } from "./reportKit.js";
 import { evaluateProjectFunnels, type FunnelResult } from "./featureFunnels.js";
 import { getFeedbackSummary, getReleaseSummary, type FeedbackSummary, type ReleaseSummary } from "./productOps.js";
 import { getIncidentReport, getPaymentsReport, type IncidentReport, type PaymentsReport } from "./reliability.js";
@@ -49,112 +89,6 @@ import {
   type ReportQuality,
   type ServiceStats,
 } from "./reportQuality.js";
-
-// ---------------------------------------------------------------------------
-// Look & feel
-// ---------------------------------------------------------------------------
-
-const MARGIN = 48;
-const CONTENT_TOP = 94;
-const CONTENT_BOTTOM = 776;
-const RADIUS = 6;
-
-/** Brand colour for accents, charts and the cover: REPORT_BRAND_COLOR=#2563eb */
-function envColor(name: string, fallback: string): PdfColor {
-  const v = process.env[name]?.trim() ?? "";
-  return /^#?[0-9a-f]{6}$/i.test(v) ? hexColor(v.startsWith("#") ? v : `#${v}`) : hexColor(fallback);
-}
-
-const WHITE = hexColor("#ffffff");
-const BRAND = envColor("REPORT_BRAND_COLOR", "#2563eb");
-const NAVY = hexColor("#0f1f3d");
-const COVER_BG = hexColor("#0b1222");
-const COVER_END = mixColor(BRAND, COVER_BG, 0.72);
-const BLUE = BRAND;
-const INK = hexColor("#1e293b");
-const MUTED = hexColor("#64748b");
-const LINE = hexColor("#e2e8f0");
-const SURFACE = hexColor("#f1f5f9");
-const CARD = hexColor("#f8fafc");
-
-const TONE = {
-  critical: { color: hexColor("#dc2626"), bg: hexColor("#fef2f2") },
-  warning: { color: hexColor("#b45309"), bg: hexColor("#fff7e6") },
-  healthy: { color: hexColor("#047857"), bg: hexColor("#ecfdf5") },
-  info: { color: BRAND, bg: mixColor(BRAND, WHITE, 0.92) },
-  neutral: { color: hexColor("#475569"), bg: SURFACE },
-};
-type ToneKey = keyof typeof TONE;
-
-const THEME = {
-  ink: INK,
-  muted: MUTED,
-  line: LINE,
-  accent: BLUE,
-  tableHeaderBg: SURFACE,
-  tableHeaderText: hexColor("#475569"),
-  stripe: hexColor("#fafbfd"),
-  radius: RADIUS,
-  headerTracking: 0.3,
-};
-
-/** Running header/footer text, updated as sections start. */
-const chrome = { section: "", footer: "" };
-
-/** Optional partner logo strip (JPEG) for the page header: REPORT_HEADER_LOGO=/path/logos.jpg */
-function headerLogo(): PdfImage | null {
-  const p = process.env.REPORT_HEADER_LOGO?.trim();
-  if (!p) return null;
-  try {
-    return readJpeg(readFileSync(p));
-  } catch {
-    return null;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Formatting
-// ---------------------------------------------------------------------------
-
-const TZ = "Africa/Kigali";
-const pct = (v: number, digits = 1) => `${(v * 100).toFixed(digits)}%`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const dayIso = (date: string) => {
-  const d = new Date(`${date}T12:00:00Z`);
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
-};
-
-function seconds(ms: number): string {
-  if (ms >= 3_600_000) return `${(ms / 3_600_000).toFixed(1)} h`;
-  if (ms >= 1000) return `${(ms / 1000).toFixed(1)} s`;
-  return `${Math.round(ms)} ms`;
-}
-
-function minutes(m: number | null): string {
-  if (m == null) return "-";
-  if (m < 1) return "<1 min";
-  if (m < 120) return `${Math.round(m)} min`;
-  if (m < 48 * 60) return `${(m / 60).toFixed(1)} h`;
-  return `${(m / 1440).toFixed(1)} days`;
-}
-
-/** "July - September 2026" for whole calendar months (Kigali time), otherwise exact dates. */
-export function periodLabel(range: { from: string; to: string }): string {
-  const opts = (o: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions => ({ ...o, timeZone: TZ });
-  const from = new Date(range.from);
-  const to = new Date(range.to);
-  const fromDay = Number(from.toLocaleString("en-GB", opts({ day: "numeric" })));
-  const toNextDay = Number(new Date(to.getTime() + 60_000).toLocaleString("en-GB", opts({ day: "numeric" })));
-  const month = (d: Date) => d.toLocaleString("en-GB", opts({ month: "long" }));
-  const year = (d: Date) => d.toLocaleString("en-GB", opts({ year: "numeric" }));
-  if (fromDay === 1 && toNextDay === 1) {
-    const sameYear = year(from) === year(to);
-    if (month(from) === month(to) && sameYear) return `${month(from)} ${year(from)}`;
-    return sameYear ? `${month(from)} - ${month(to)} ${year(to)}` : `${month(from)} ${year(from)} - ${month(to)} ${year(to)}`;
-  }
-  const full = (d: Date) => d.toLocaleDateString("en-GB", opts({ day: "numeric", month: "short", year: "numeric" }));
-  return `${full(from)} - ${full(to)}`;
-}
 
 // ---------------------------------------------------------------------------
 // Ratings: one vocabulary for scorecard, glance cards and success criteria
@@ -222,142 +156,6 @@ function changeText(k: { value: number; previous: number; delta: number | null }
   return `${d > 0 ? "Up" : "Down"} ${Math.abs(d).toFixed(0)}% vs prior period`;
 }
 
-// ---------------------------------------------------------------------------
-// Plain-language service names
-// ---------------------------------------------------------------------------
-
-const MOCK_PATH = /(mock|sandbox|staging)/i;
-
-const SERVICE_NAMES: [RegExp, string | ((method: string) => string)][] = [
-  [/getcustomertransactions/i, "Customer transactions"],
-  [/accounts\/info\/balance/i, "Agency account balance"],
-  [/stock-orders\/preview/i, "Stock order preview"],
-  [/stock-orders\/[^/]+\/products\/[^/]+\/received/i, "Stock item received"],
-  [/stock-orders\/[^/]+\/received/i, "Stock order delivery"],
-  [/stock-orders\/?$/i, (m) => (m === "POST" ? "Place stock order" : "Stock orders list")],
-  [/auth\/login|\/login$/i, "User login"],
-  [/oauth2\/token/i, "Payment provider token"],
-  [/intelligrapi\/authenticate/i, "Intelligra sign-in"],
-  [/dcc\/stock/i, "Agent stock"],
-  [/dcc\/sales/i, "Agent sales"],
-  [/users\/me\/integration/i, "User integration"],
-  [/communications\/[^/]+\/read/i, "Mark message read"],
-  [/communications/i, "Communications"],
-  [/coupon-codes/i, "Coupon codes"],
-  [/vouchers\/request/i, "Voucher requests"],
-  [/agent-merchants/i, "Agent merchants list"],
-  [/loan-charges/i, "Loan charges"],
-  [/wallet\/history/i, "Wallet history"],
-  [/wallet\/balance/i, "Wallet balance"],
-  [/\/wallet/i, "Wallet"],
-  [/transfer\/validatesend/i, "Transfer validation"],
-  [/\/transfer\/?$/i, "Money transfer"],
-  [/validate\/biller/i, "Biller validation"],
-  [/bill-payment/i, "Bill payment"],
-  [/contracts/i, "Contracts"],
-  [/kyc\/reset-pin/i, "PIN reset"],
-];
-
-/** Friendly name for an endpoint, e.g. "Customer transactions"; mock endpoints are marked. */
-export function serviceName(method: string, path: string): string {
-  const m = method.toUpperCase();
-  let name: string | null = null;
-  for (const [re, label] of SERVICE_NAMES) {
-    if (re.test(path)) {
-      name = typeof label === "function" ? label(m) : label;
-      break;
-    }
-  }
-  if (!name) {
-    const parts = path
-      .split("?")[0]!
-      .split("/")
-      .filter((p) => p && !/^(api|v\d+|mine|all|\{id\}|<id>)$/i.test(p) && !ID_SEGMENT.test(p) && !/^\d+$/.test(p));
-    const words = parts.slice(-2).join(" ").replace(/[-_]+/g, " ").trim();
-    name = words ? words.charAt(0).toUpperCase() + words.slice(1) : path;
-  }
-  return MOCK_PATH.test(path) ? `${name} (mock)` : name;
-}
-
-/** An id-like path segment: long alphanumeric with at least one digit (cuid, uuid, numeric). */
-const ID_SEGMENT = /^(?=[a-z]*\d)[0-9a-z-]{20,}$/i;
-
-function collapseIds(path: string): string {
-  return path
-    .split("/")
-    .map((seg) => (seg === "{id}" || ID_SEGMENT.test(seg) || /^\d{3,}$/.test(seg) ? "<ID>" : seg))
-    .join("/");
-}
-
-/** Display path with ids collapsed to <ID>. */
-function displayPath(method: string, path: string): string {
-  return `${method.toUpperCase()} ${collapseIds(path)}`;
-}
-
-function displayScreen(screen: string): string {
-  if (!screen) return "(unknown)";
-  if (screen === "/") return "/ (home)";
-  return collapseIds(screen);
-}
-
-function shortScreen(screen: string): string {
-  const s = displayScreen(screen)
-    .replace(/^\/ \(home\)$/, "Home")
-    .replace(/^DCC Dashboard Access$/i, "Dashboard")
-    .replace(/^Login Screen Setup$/i, "Login Setup")
-    .replace(/^Login Screen$/i, "Login");
-  if (!s.startsWith("/")) return s;
-  const w = s.slice(1).split("/")[0]!.replace(/-/g, " ");
-  return w ? w.replace(/\b\w/g, (c) => c.toUpperCase()) : "Home";
-}
-
-// ---------------------------------------------------------------------------
-// Cause helpers
-// ---------------------------------------------------------------------------
-
-const CAUSE_SHORT: Record<FailureCause, string> = {
-  auth: "Auth / session",
-  client: "Client / input",
-  server: "Server (5xx)",
-  network: "No response",
-  unclassified: "No status",
-};
-
-const CAUSE_TONE: Record<FailureCause, ToneKey> = {
-  auth: "warning",
-  client: "warning",
-  server: "critical",
-  network: "critical",
-  unclassified: "neutral",
-};
-
-function causeCount(q: ReportQuality, c: FailureCause): number {
-  return q.causes.find((x) => x.cause === c)?.count ?? 0;
-}
-
-// ---------------------------------------------------------------------------
-// Services
-// ---------------------------------------------------------------------------
-
-const SERVICE_SHORT: Record<string, string> = {
-  KORALINK: "KoraLink core API",
-  MVEND: "MVEND payments",
-  DDIN: "DDIN",
-  INTEGRA: "Intelligra",
-  RESOLVEIT: "ResolveIt",
-};
-/** Services run by the KoraLink team; everything else is a third-party provider. */
-
-
-const svcName = (code: string) => SERVICE_SHORT[code] ?? code;
-/** Compact names for table columns. */
-const SERVICE_COL: Record<string, string> = { KORALINK: "KoraLink", MVEND: "MVEND", DDIN: "DDIN", INTEGRA: "Intelligra", RESOLVEIT: "ResolveIt" };
-
-/** Real services (no catch-all bucket), busiest first. */
-function realServices(q?: ReportQuality): ServiceStats[] {
-  return (q?.byService ?? []).filter((s) => s.service !== "CUSTOM" && s.requests > 0);
-}
-
 /** The service behind most service-side failures, if it clearly dominates (>= 30%). */
 function failureDriver(q?: ReportQuality): { stats: ServiceStats; share: number } | null {
   const rows = realServices(q);
@@ -398,7 +196,7 @@ function driverSentence(q?: ReportQuality): string {
 // Overall status
 // ---------------------------------------------------------------------------
 
-type Status = { label: "ON TARGET" | "NEAR TARGET" | "BELOW TARGET"; detail: string; tone: ToneKey };
+
 
 /** Overall status = server-side availability against the project's stage target. */
 function overallStatus(health: ResolvedHealth, q?: ReportQuality): Status {
@@ -408,396 +206,6 @@ function overallStatus(health: ResolvedHealth, q?: ReportQuality): Status {
   if (v === "on") return { label: "ON TARGET", detail, tone: "healthy" };
   if (v === "near") return { label: "NEAR TARGET", detail, tone: "warning" };
   return { label: "BELOW TARGET", detail, tone: "critical" };
-}
-
-// ---------------------------------------------------------------------------
-// Page chrome and drawing components
-// ---------------------------------------------------------------------------
-
-/** Small rounded-square "K" mark used on the cover and in the page header. */
-function brandMark(pdf: SimplePdf, x: number, y: number, size: number, bg: PdfColor, fg: PdfColor): void {
-  pdf.fill(bg);
-  pdf.roundRect(x, y, size, size, size * 0.28, "f");
-  pdf.text("K", x + size / 2, y + size * 0.2, { size: size * 0.62, bold: true, color: fg, align: "center" });
-}
-
-/** Rounded status pill; returns its width. `align: "right"` treats x as the right edge. */
-function pill(
-  pdf: SimplePdf,
-  label: string,
-  x: number,
-  y: number,
-  colors: { bg: PdfColor; color: PdfColor },
-  opts: { size?: number; align?: "left" | "right" } = {}
-): number {
-  const size = opts.size ?? 7;
-  // measureText's average width runs narrow for capitals and digits in bold.
-  const w = measureText(label, size, true, 0.3) * 1.18 + 14;
-  const h = size + 7;
-  const px = opts.align === "right" ? x - w : x;
-  pdf.fill(colors.bg);
-  pdf.roundRect(px, y, w, h, h / 2, "f");
-  pdf.text(label, px + w / 2, y + 3.4, { size, bold: true, color: colors.color, align: "center", tracking: 0.3 });
-  return w;
-}
-
-/** Rounded tinted panel with a thin coloured strip on its left edge. */
-function accentPanel(pdf: SimplePdf, x: number, y: number, w: number, h: number, tone: ToneKey): void {
-  pdf.fill(TONE[tone].bg);
-  pdf.roundRect(x, y, w, h, RADIUS, "f");
-  pdf.fill(TONE[tone].color);
-  pdf.roundRect(x, y, RADIUS * 2, h, RADIUS, "f", "left");
-  pdf.fill(TONE[tone].bg);
-  pdf.rect(x + 3.5, y, RADIUS * 2 - 2.5, h, "f");
-}
-
-/** White rounded card with a hairline border. */
-function whiteCard(pdf: SimplePdf, x: number, y: number, w: number, h: number): void {
-  pdf.fill(WHITE);
-  pdf.stroke(LINE);
-  pdf.lineWidth(0.7);
-  pdf.roundRect(x, y, w, h, RADIUS, "B");
-}
-
-type CoverKpi = { label: string; value: string };
-
-function drawCover(pdf: SimplePdf, projectName: string, period: string, status: Status, kpis: CoverKpi[]): void {
-  const { w, h } = pdf;
-  // Vertical gradient from deep navy into a dark tint of the brand colour.
-  const steps = 60;
-  for (let i = 0; i < steps; i++) {
-    pdf.fill(mixColor(COVER_BG, COVER_END, i / (steps - 1)));
-    pdf.rect(0, (h * i) / steps, w, h / steps + 1, "f");
-  }
-  // Soft concentric rings in the top-right corner.
-  [
-    [250, 0.1],
-    [190, 0.16],
-    [130, 0.24],
-  ].forEach(([r, t]) => {
-    pdf.fill(mixColor(COVER_BG, BRAND, t!));
-    pdf.circle(w + 20, 70, r!, "f");
-  });
-  pdf.fill(mixColor(COVER_END, BRAND, 0.12));
-  pdf.circle(-40, h - 70, 170, "f");
-
-  const left = 64;
-  const light = hexColor("#cbd5e1");
-  const faint = hexColor("#94a3b8");
-  const brandLight = mixColor(BRAND, WHITE, 0.45);
-  brandMark(pdf, left, 72, 30, BRAND, WHITE);
-  pdf.text("KORALINK MONITOR", left + 42, 75, { size: 12, bold: true, color: WHITE, tracking: 1.6 });
-  pdf.text("APPLICATION OBSERVABILITY", left + 42, 92, { size: 7, color: faint, tracking: 1.2 });
-
-  let y = 262;
-  pdf.text(projectName.toUpperCase(), left, y, { size: 9, bold: true, color: brandLight, tracking: 1.8 });
-  y += 24;
-  for (const line of ["Executive &", "Operational", "Monitoring Report"]) {
-    pdf.text(line, left, y, { size: 36, bold: true, color: WHITE });
-    y += 44;
-  }
-  y += 14;
-  pdf.fill(BRAND);
-  pdf.roundRect(left, y, 64, 4, 2, "f");
-  y += 24;
-  pdf.text("REPORTING PERIOD", left, y, { size: 7, bold: true, color: faint, tracking: 1.2 });
-  y += 13;
-  pdf.text(period, left, y, { size: 13, color: WHITE });
-
-  y += 54;
-  pdf.text("OVERALL STATUS", left, y, { size: 7, bold: true, color: faint, tracking: 1.2 });
-  y += 14;
-  const toneLight =
-    status.tone === "critical" ? hexColor("#f87171") : status.tone === "warning" ? hexColor("#fbbf24") : hexColor("#34d399");
-  const pw = pill(pdf, status.label, left, y, { bg: toneLight, color: COVER_BG }, { size: 9 });
-  pdf.text(status.detail, left + pw + 12, y + 3, { size: 10.5, color: light, maxWidth: w - left - pw - 80 });
-
-  // KPI strip
-  if (kpis.length) {
-    const sy = h - 228;
-    const sw = w - left * 2;
-    pdf.fill(mixColor(COVER_END, WHITE, 0.07));
-    pdf.roundRect(left, sy, sw, 74, 10, "f");
-    const cwid = sw / kpis.length;
-    kpis.forEach((k, i) => {
-      const x = left + i * cwid;
-      if (i > 0) {
-        pdf.stroke(mixColor(COVER_END, WHITE, 0.18));
-        pdf.lineWidth(0.6);
-        pdf.line(x, sy + 16, x, sy + 58);
-      }
-      pdf.text(k.label.toUpperCase(), x + 18, sy + 18, { size: 6.5, bold: true, color: faint, tracking: 0.8, maxWidth: cwid - 26 });
-      pdf.text(k.value, x + 18, sy + 34, { size: 18, bold: true, color: WHITE, maxWidth: cwid - 26 });
-    });
-  }
-
-  pdf.text("Prepared by Koralink Monitor", left, h - 110, { size: 9, color: light });
-  pdf.text("Figures are generated from production telemetry; test and mock traffic is excluded.", left, h - 96, { size: 7.5, color: faint });
-  pdf.fill(BRAND);
-  pdf.rect(0, h - 6, w, 6, "f");
-}
-
-function paintPage(pdf: SimplePdf, logo: PdfImage | null): void {
-  pdf.fill(WHITE);
-  pdf.rect(0, 0, pdf.w, pdf.h, "f");
-  if (logo) {
-    pdf.image(logo, MARGIN, 22, pdf.w - MARGIN * 2, 40);
-  } else {
-    brandMark(pdf, MARGIN, 32, 20, BRAND, WHITE);
-    pdf.text("KORALINK MONITOR", MARGIN + 28, 34, { size: 8, bold: true, color: NAVY, tracking: 1.1 });
-    pdf.text("Executive & Operational Report", MARGIN + 28, 45, { size: 7, color: MUTED });
-    if (chrome.section) pdf.text(chrome.section, pdf.w - MARGIN, 39, { size: 7.5, bold: true, color: MUTED, align: "right", maxWidth: 260 });
-  }
-  pdf.stroke(LINE);
-  pdf.lineWidth(0.7);
-  pdf.line(MARGIN, 68, pdf.w - MARGIN, 68);
-}
-
-function paintFooter(pdf: SimplePdf, pageIndex: number, pageCount: number): void {
-  if (pageIndex === 0) return;
-  const y = pdf.h - 42;
-  pdf.stroke(LINE);
-  pdf.lineWidth(0.7);
-  pdf.line(MARGIN, y - 12, pdf.w - MARGIN, y - 12);
-  pdf.text(chrome.footer, MARGIN, y, { size: 7, color: MUTED, maxWidth: pdf.w - MARGIN * 2 - 80 });
-  pill(pdf, `${pageIndex + 1} / ${pageCount}`, pdf.w - MARGIN, y - 3.5, { bg: SURFACE, color: NAVY }, { align: "right" });
-}
-
-/**
- * Section opener (fresh page by default): a "SECTION 0N" eyebrow, a large title
- * and a short accent bar. The full title also runs in the page header.
- */
-function sectionTitle(doc: FlowDoc, title: string, subtitle?: string, newPage = true): void {
-  const m = /^(\d+)\.\s+(.*)$/.exec(title);
-  const appendix = /^Appendix\b/i.exec(title);
-  const eyebrow = m ? `SECTION ${m[1]!.padStart(2, "0")}` : appendix ? "APPENDIX" : "OVERVIEW";
-  const name = m ? m[2]! : title.replace(/^Appendix [A-Z]:\s*/i, "");
-  chrome.section = title;
-  if (newPage) doc.newPage();
-  const y = doc.cursorY;
-  doc.pdf.fill(BRAND);
-  doc.pdf.roundRect(MARGIN, y + 2.5, 16, 3, 1.5, "f");
-  doc.pdf.text(eyebrow, MARGIN + 22, y, { size: 7.5, bold: true, color: BRAND, tracking: 1.4 });
-  doc.pdf.text(name, MARGIN, y + 14, { size: 21, bold: true, color: NAVY });
-  doc.spacer(subtitle ? 46 : 50);
-  if (subtitle) {
-    doc.pdf.text(subtitle, MARGIN, doc.cursorY, { size: 9.5, color: MUTED });
-    doc.spacer(24);
-  }
-}
-
-function subTitle(doc: FlowDoc, title: string, keepWith = 70): void {
-  doc.spacer(4);
-  doc.ensureSpace(keepWith);
-  const y = doc.cursorY;
-  doc.pdf.fill(BRAND);
-  doc.pdf.roundRect(MARGIN, y + 0.5, 3, 12, 1.5, "f");
-  doc.pdf.text(title, MARGIN + 10, y, { size: 11.5, bold: true, color: NAVY });
-  doc.spacer(21);
-}
-
-type Card = { label: string; value: string; sub?: string; tone?: ToneKey; valueColor?: PdfColor };
-
-/** Row of KPI cards: white, rounded, with a coloured top edge and status dot (one tone per card, or one for the row). */
-function cardRow(doc: FlowDoc, cards: Card[], ruleTones: ToneKey[] | ToneKey = "info", valueSize = 19): void {
-  const gap = 10;
-  const h = 76;
-  doc.ensureSpace(h + 12);
-  const y = doc.cursorY;
-  const cw = (doc.contentWidth - gap * (cards.length - 1)) / cards.length;
-  cards.forEach((c, i) => {
-    const x = MARGIN + i * (cw + gap);
-    const tone = Array.isArray(ruleTones) ? (ruleTones[i] ?? "info") : ruleTones;
-    const accent = TONE[tone].color;
-    doc.pdf.fill(accent);
-    doc.pdf.roundRect(x, y, cw, h, RADIUS, "f");
-    doc.pdf.fill(WHITE);
-    doc.pdf.roundRect(x, y + 3, cw, h - 3, RADIUS, "f", "bottom");
-    doc.pdf.stroke(LINE);
-    doc.pdf.lineWidth(0.7);
-    doc.pdf.roundRect(x, y + 3, cw, h - 3, RADIUS, "S", "bottom");
-    doc.pdf.fill(accent);
-    doc.pdf.circle(x + 13, y + 17, 2.4, "f");
-    doc.pdf.text(c.label.toUpperCase(), x + 20, y + 14, { size: 6.6, bold: true, color: MUTED, maxWidth: cw - 28, tracking: 0.4 });
-    doc.pdf.text(c.value, x + 11, y + 28, {
-      size: valueSize,
-      bold: true,
-      color: c.valueColor ?? (c.tone ? TONE[c.tone].color : NAVY),
-      maxWidth: cw - 18,
-    });
-    if (c.sub) doc.pdf.text(c.sub, x + 11, y + 56, { size: 7.3, color: MUTED, maxWidth: cw - 18 });
-  });
-  doc.spacer(h + 12);
-}
-
-/** Tinted rounded banner with a coloured left strip: a bold title and a short paragraph. */
-function banner(doc: FlowDoc, title: string, text: string, tone: ToneKey): void {
-  const w = doc.contentWidth;
-  const lines = wrapText(text, w - 40, 9.5);
-  const h = 34 + lines.length * 14 + 10;
-  doc.ensureSpace(h + 12);
-  const y = doc.cursorY;
-  accentPanel(doc.pdf, MARGIN, y, w, h, tone);
-  doc.pdf.text(title, MARGIN + 20, y + 13, { size: 11, bold: true, color: TONE[tone].color, maxWidth: w - 34 });
-  lines.forEach((l, i) => doc.pdf.text(l, MARGIN + 20, y + 34 + i * 14, { size: 9.5, color: INK }));
-  doc.spacer(h + 14);
-}
-
-/** Three cards with tinted headers (going well / needs attention / next). */
-function threeColumns(doc: FlowDoc, columns: { title: string; tone: ToneKey; items: string[] }[]): void {
-  const gap = 10;
-  const cw = (doc.contentWidth - gap * 2) / 3;
-  const size = 8.5;
-  const lh = 12;
-  const headH = 28;
-  const wrapped = columns.map((c) => c.items.map((it) => wrapText(it, cw - 32, size)));
-  const contentH = Math.max(...wrapped.map((items) => items.reduce((s, l) => s + l.length * lh + 6, 0)));
-  const h = headH + 12 + contentH + 8;
-  doc.ensureSpace(h + 10);
-  const y = doc.cursorY;
-  columns.forEach((c, i) => {
-    const x = MARGIN + i * (cw + gap);
-    whiteCard(doc.pdf, x, y, cw, h);
-    doc.pdf.fill(TONE[c.tone].bg);
-    doc.pdf.roundRect(x, y, cw, headH, RADIUS, "f", "top");
-    doc.pdf.stroke(LINE);
-    doc.pdf.lineWidth(0.7);
-    doc.pdf.roundRect(x, y, cw, h, RADIUS, "S");
-    doc.pdf.fill(TONE[c.tone].color);
-    doc.pdf.circle(x + 14, y + headH / 2, 3, "f");
-    doc.pdf.text(c.title, x + 23, y + 9, { size: 10, bold: true, color: TONE[c.tone].color, maxWidth: cw - 30 });
-    let ly = y + headH + 12;
-    wrapped[i]!.forEach((lines) => {
-      doc.pdf.fill(TONE[c.tone].color);
-      doc.pdf.circle(x + 14, ly + 4, 1.7, "f");
-      lines.forEach((l) => {
-        doc.pdf.text(l, x + 22, ly, { size, color: INK });
-        ly += lh;
-      });
-      ly += 6;
-    });
-  });
-  doc.spacer(h + 12);
-}
-
-function note(doc: FlowDoc, text: string): void {
-  doc.para(text, { size: 7.5, color: MUTED, lineHeight: 10.5 });
-}
-
-function bullets(doc: FlowDoc, items: string[]): void {
-  for (const item of items) {
-    const lines = wrapText(item, doc.contentWidth - 18, 9.5);
-    doc.ensureSpace(lines.length * 14 + 6);
-    doc.pdf.fill(BLUE);
-    doc.pdf.circle(MARGIN + 4, doc.cursorY + 5, 2, "f");
-    lines.forEach((l) => {
-      doc.pdf.text(l, MARGIN + 16, doc.cursorY, { size: 9.5, color: INK });
-      doc.spacer(14);
-    });
-    doc.spacer(4);
-  }
-  doc.spacer(4);
-}
-
-function cols(cw: number, specs: { label: string; frac?: number; align?: "left" | "right" }[]) {
-  let used = 0;
-  return specs.map((s, i) => {
-    const last = i === specs.length - 1;
-    const width = last ? cw - used : Math.round(cw * (s.frac ?? 0));
-    if (!last) used += width;
-    return { label: s.label, width, align: s.align };
-  });
-}
-
-/** Legend entries (rounded swatch + name), laid out right-to-left from `right`. */
-function legend(pdf: SimplePdf, right: number, y: number, entries: { name: string; color: PdfColor }[]): void {
-  let lx = right;
-  [...entries].reverse().forEach((s) => {
-    lx -= measureText(s.name, 7.5) + 24;
-    pdf.fill(s.color);
-    pdf.roundRect(lx, y, 8, 8, 2, "f");
-    pdf.text(s.name, lx + 12, y - 0.5, { size: 7.5, color: INK });
-  });
-}
-
-/** Grouped vertical bars on a soft panel (e.g. requests vs incomplete per day). */
-function barFigure(
-  doc: FlowDoc,
-  labels: string[],
-  series: { name: string; color: PdfColor; values: number[] }[],
-  caption: string
-): void {
-  const h = 190;
-  doc.ensureSpace(h + 46);
-  doc.spacer(26);
-  const y = doc.cursorY;
-  const x0 = MARGIN + 44;
-  const w = doc.contentWidth - 60;
-  const plotH = h - 40;
-  doc.pdf.fill(CARD);
-  doc.pdf.roundRect(MARGIN, y - 24, doc.contentWidth, plotH + 46, RADIUS + 2, "f");
-  const max = Math.max(1, ...series.flatMap((s) => s.values));
-  const step = Math.pow(10, Math.floor(Math.log10(max)));
-  const top = Math.ceil(max / step) * step;
-  for (let i = 0; i <= 4; i++) {
-    const v = (top / 4) * i;
-    const gy = y + plotH - (v / top) * plotH;
-    doc.pdf.stroke(i === 0 ? hexColor("#cbd5e1") : LINE);
-    doc.pdf.lineWidth(i === 0 ? 0.8 : 0.5);
-    doc.pdf.line(x0, gy, x0 + w, gy);
-    doc.pdf.text(fmt(v), x0 - 6, gy - 4, { size: 7, color: MUTED, align: "right" });
-  }
-  const groupW = w / Math.max(labels.length, 1);
-  const barW = Math.min(16, (groupW - 6) / series.length);
-  labels.forEach((label, i) => {
-    const gx = x0 + i * groupW + (groupW - barW * series.length) / 2;
-    series.forEach((s, si) => {
-      const v = s.values[i] ?? 0;
-      const bh = (v / top) * plotH;
-      if (bh <= 0) return;
-      doc.pdf.fill(s.color);
-      doc.pdf.roundRect(gx + si * barW, y + plotH - bh, barW - 1.5, bh, Math.min(2.5, bh), "f", "top");
-    });
-    doc.pdf.text(label, x0 + i * groupW + groupW / 2, y + plotH + 6, { size: 7, color: MUTED, align: "center" });
-  });
-  legend(doc.pdf, x0 + w, y - 14, series);
-  doc.spacer(h - 6);
-  note(doc, caption);
-}
-
-/** Horizontal paired bars (e.g. average vs P95 response time). */
-function pairedHBars(doc: FlowDoc, rows: { label: string; a: number; b: number }[], names: [string, string], caption: string): void {
-  const rowH = 30;
-  const h = rows.length * rowH + 40;
-  doc.ensureSpace(h + 30);
-  const y = doc.cursorY;
-  const labelW = 150;
-  const x0 = MARGIN + labelW;
-  const w = doc.contentWidth - labelW - 44;
-  const max = Math.max(1, ...rows.flatMap((r) => [r.a, r.b]));
-  const colA = NAVY;
-  const colB = BRAND;
-  rows.forEach((r, i) => {
-    const ry = y + i * rowH;
-    doc.pdf.text(r.label, x0 - 8, ry + 6, { size: 8, color: INK, align: "right", maxWidth: labelW - 10 });
-    doc.pdf.fill(SURFACE);
-    doc.pdf.roundRect(x0, ry + 2, w, 21, 3, "f");
-    doc.pdf.fill(colA);
-    doc.pdf.roundRect(x0, ry + 2, Math.max(2, (r.a / max) * w), 10, 2.5, "f");
-    doc.pdf.text(seconds(r.a), x0 + (r.a / max) * w + 4, ry + 2.5, { size: 7, color: INK });
-    doc.pdf.fill(colB);
-    doc.pdf.roundRect(x0, ry + 13, Math.max(2, (r.b / max) * w), 10, 2.5, "f");
-    doc.pdf.text(seconds(r.b), x0 + (r.b / max) * w + 4, ry + 14, { size: 7, color: BRAND });
-  });
-  const ly = y + rows.length * rowH + 6;
-  doc.pdf.fill(colA);
-  doc.pdf.roundRect(x0, ly, 8, 8, 2, "f");
-  doc.pdf.text(names[0], x0 + 12, ly - 0.5, { size: 7.5, color: INK });
-  doc.pdf.fill(colB);
-  doc.pdf.roundRect(x0 + 140, ly, 8, 8, 2, "f");
-  doc.pdf.text(names[1], x0 + 152, ly - 0.5, { size: 7.5, color: INK });
-  doc.spacer(h - 6);
-  note(doc, caption);
 }
 
 // ---------------------------------------------------------------------------
@@ -881,7 +289,6 @@ export function renderExecutiveReportPdf(input: ReportInput): Buffer {
   const status = overallStatus(health, q);
   const period = periodLabel(overview.range);
   const retentionA = assessRetention(retention.days, new Date(Math.min(Date.now(), Date.parse(overview.range.to) + 8 * 86400_000)));
-  const logo = headerLogo();
   const k = overview.kpis;
 
   const availability = q ? q.serviceAvailability : health.availability;
@@ -904,56 +311,60 @@ export function renderExecutiveReportPdf(input: ReportInput): Buffer {
   const ofIncomplete = (n: number, digits = 0) => pct(n / Math.max(incomplete, 1), digits);
 
   const pdf = new SimplePdf(A4_PORTRAIT);
-  drawCover(pdf, projectName, period, status, [
-    { label: "Active users", value: fmt(k.users.value) },
-    { label: "Service availability", value: pct(availability, 2) },
-    { label: "Typical response (P95)", value: seconds(performance.kpis.p95Ms) },
-    ...(reliability ? [{ label: "Incidents", value: fmt(reliability.incidents.summary.total) }] : []),
-  ]);
-  chrome.section = "Report at a Glance";
+  chrome.title = "Executive & Operational Report";
+  chrome.section = "Executive Summary";
   chrome.footer = `Executive & Operational Monitoring Report  ·  ${projectName}  ·  ${period}`;
   const doc = new FlowDoc(pdf, {
     marginX: MARGIN,
     contentTop: CONTENT_TOP,
     contentBottom: CONTENT_BOTTOM,
     theme: THEME,
-    onNewPage: (p) => paintPage(p, logo),
+    onNewPage: (p) => paintPage(p),
   });
   const cw = doc.contentWidth;
+  drawTitleBlock(doc, {
+    title: `KoraLink ${projectName} Activity System Report`,
+    projectName,
+    period,
+    status,
+    range: overview.range,
+  });
 
-  // ── Report at a Glance ────────────────────────────────────────────────
-  sectionTitle(doc, "Report at a Glance", `${projectName} · ${period}`, false);
+  // ── Executive Summary ────────────────────────────────────────────────
+  sectionTitle(doc, "Executive Summary");
   const glanceLead = `${fmt(k.users.value)} agents used the ${projectName} this period and ${pct(availability, 2)} of requests succeeded on the service side (about 1 in ${Math.max(2, Math.round(1 / Math.max(serviceFail, 1e-6)))} failed).`;
   const core = realServices(q).find((r) => isOwn(r.service));
   const meaning = ` The ${phase()} target is ${pct(T.overall, 0)} (core API ${pct(T.core, 0)}, third-party providers ${pct(T.thirdParty, 0)}); the long-term goal is ${pct(T.longTerm, 1)}.`;
   const drivers = driverSentence(q) ? ` ${driverSentence(q)}` : "";
-  banner(doc, `Overall status: ${status.label} - ${status.detail}`, glanceLead + meaning + drivers, status.tone);
+  doc.para(glanceLead + meaning + drivers);
 
-  subTitle(doc, "Usage", 110);
-  cardRow(doc, [
-    { label: "Active users", value: fmt(k.users.value), sub: changeText(k.users) },
-    { label: "Sessions", value: fmt(k.sessions.value), sub: completedShare != null ? `${pct(completedShare, 0)} completed real work` : changeText(k.sessions) },
-    { label: "Actions", value: fmt(k.actions.value), sub: k.sessions.value ? `${(k.actions.value / k.sessions.value).toFixed(2)} per session` : "" },
-    { label: "Avg. session", value: formatDuration(k.avgDurationMs.value), sub: k.users.value ? `${(k.sessions.value / k.users.value).toFixed(2)} sessions per user` : "" },
-  ]);
-
-  subTitle(doc, "Reliability & performance", 110);
+  subTitle(doc, `${projectName} Usage`);
   const availR = rateAgainst(availability, T.overall);
   const p95R = rate("p95", performance.kpis.p95Ms);
-  cardRow(
-    doc,
+  const usageStatusCol = 3;
+  doc.table(
+    cols(cw, [
+      { label: "No.", frac: 0.08 },
+      { label: "Parameter", frac: 0.28 },
+      { label: "Result", frac: 0.16 },
+      { label: "Status", frac: 0.14 },
+      { label: "Comments" },
+    ]),
     [
-      { label: "Service availability", value: pct(availability, 2), sub: `${T.phase} target ${pct(T.overall, 0)} · ${availR.label}`, tone: availR.tone },
-      {
-        label: "Incomplete requests",
-        value: fmt(incomplete),
-        sub: q ? `${pct(incomplete / Math.max(totalRequests, 1))} · ${ofIncomplete(friction)} client/login` : `${pct(incomplete / Math.max(totalRequests, 1))} of requests`,
-        tone: "warning",
-      },
-      { label: "Typical response (P95)", value: seconds(performance.kpis.p95Ms), sub: `Avg ${seconds(health.avgLatencyMs)} · ${p95R.label}`, tone: p95R.tone },
-      { label: "Users affected", value: fmt(usersAffected), sub: `~${pct(usersShare, 0)} of active users`, tone: "warning" },
+      ["1", "Active users", fmt(k.users.value), "Healthy", changeText(k.users) || "Users with at least one authenticated session."],
+      ["2", "Sessions", fmt(k.sessions.value), "Healthy", completedShare != null ? `${pct(completedShare, 0)} completed real work` : changeText(k.sessions)],
+      ["3", "User actions", fmt(k.actions.value), "Healthy", k.sessions.value ? `${(k.actions.value / k.sessions.value).toFixed(1)} actions per session.` : ""],
+      ["4", "Average session", formatDuration(k.avgDurationMs.value), "Healthy", k.users.value ? `${(k.sessions.value / k.users.value).toFixed(1)} sessions per user.` : ""],
+      ["5", "Service availability", pct(availability, 2), availR.label, `${T.phase} target ${pct(T.overall, 0)}.`],
+      ["6", "Incomplete requests", fmt(incomplete), incomplete ? "Watch" : "Healthy", q ? `${pct(incomplete / Math.max(totalRequests, 1))} of requests · ${ofIncomplete(friction)} client/login` : `${pct(incomplete / Math.max(totalRequests, 1))} of requests`],
+      ["7", "Typical response (P95)", seconds(performance.kpis.p95Ms), p95R.label, `Avg ${seconds(health.avgLatencyMs)}.`],
+      ["8", "Users affected", fmt(usersAffected), usersAffected ? "Watch" : "Healthy", `~${pct(usersShare, 0)} of active users.`],
     ],
-    [availR.tone, "warning", p95R.tone, "warning"]
+    {
+      wrap: true,
+      cellSize: 8,
+      cellColor: (row, ci) => (ci === usageStatusCol ? TONE[toneFromStatus(row[usageStatusCol] ?? "")].bg : undefined),
+    }
   );
 
   const goingWell: string[] = [];

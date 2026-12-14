@@ -48,6 +48,13 @@ import {
 } from "../services/monitorReports.js";
 import { exportReportPdf } from "../services/monitorReportPdf.js";
 import { exportExecutiveReportPdf } from "../services/monitorExecutiveReportPdf.js";
+import { exportPartnerReportPdf } from "../services/monitorPartnerReportPdf.js";
+import {
+  generateQuarterReportsForProject,
+  getGeneratedPdf,
+  listGeneratedReports,
+  type GeneratedKind,
+} from "../services/generatedReports.js";
 
 const createProjectSchema = z.object({
   name: z.string().min(1).max(80),
@@ -672,6 +679,85 @@ export function consoleProjectsRouter(pool: Pool): IRouter {
       } catch (err) {
         res.status(400).json({ error: err instanceof Error ? err.message : "Executive report export failed" });
       }
+    }
+  );
+
+  /** Partner review report: shared with partners, counts only (no identities or raw API paths). */
+  r.get(
+    "/console/projects/:projectId/reports/partner-pdf",
+    requireProject(pool, "viewer"),
+    async (req, res) => {
+      const range = reportQueryRange(req.query);
+      try {
+        const { filename, buffer } = await exportPartnerReportPdf(pool, req.params.projectId!, req.consoleProject!.name, range);
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Length", String(buffer.length));
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.end(buffer);
+      } catch (err) {
+        res.status(400).json({ error: err instanceof Error ? err.message : "Partner report export failed" });
+      }
+    }
+  );
+
+  /** Current-quarter PDFs stored on API boot (every deploy). */
+  r.get(
+    "/console/projects/:projectId/reports/generated",
+    requireProject(pool, "viewer"),
+    async (req, res) => {
+      try {
+        const periodKey = typeof req.query.period === "string" ? req.query.period : undefined;
+        res.json(await listGeneratedReports(pool, req.params.projectId!, periodKey));
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : "Failed to list generated reports" });
+      }
+    }
+  );
+
+  r.post(
+    "/console/projects/:projectId/reports/generated",
+    requireProject(pool, "admin"),
+    async (req, res) => {
+      try {
+        const reports = await generateQuarterReportsForProject(
+          pool,
+          req.params.projectId!,
+          req.consoleProject!.name
+        );
+        res.json({ periodKey: reports[0]?.periodKey ?? null, reports });
+      } catch (err) {
+        res.status(400).json({ error: err instanceof Error ? err.message : "Generate failed" });
+      }
+    }
+  );
+
+  r.get(
+    "/console/projects/:projectId/reports/generated/:kind",
+    requireProject(pool, "viewer"),
+    async (req, res) => {
+      const kind = req.params.kind;
+      if (kind !== "executive" && kind !== "partner") {
+        res.status(400).json({ error: "kind must be executive or partner" });
+        return;
+      }
+      const periodKey = typeof req.query.period === "string" ? req.query.period : undefined;
+      let row: { filename: string; buffer: Buffer } | null;
+      try {
+        row = await getGeneratedPdf(pool, req.params.projectId!, kind as GeneratedKind, periodKey);
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : "Download failed" });
+        return;
+      }
+      if (!row) {
+        res.status(404).json({
+          error: "Report not generated yet. It is built automatically when the API starts after deploy.",
+        });
+        return;
+      }
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Length", String(row.buffer.length));
+      res.setHeader("Content-Disposition", `attachment; filename="${row.filename.replace(/"/g, "")}"`);
+      res.end(row.buffer);
     }
   );
 

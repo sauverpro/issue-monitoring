@@ -35,6 +35,7 @@ import { consoleProductOpsRouter } from "./routes/consoleProductOps.js";
 import { consoleReliabilityRouter } from "./routes/consoleReliability.js";
 import { consoleLiveRouter } from "./routes/consoleLive.js";
 import { startReportScheduler } from "./services/reportSchedules.js";
+import { startQuarterReportGenerator } from "./services/generatedReports.js";
 
 const app = express();
 
@@ -115,4 +116,5 @@ app.listen(config.port, "0.0.0.0", () => {
     console.log(`  phone / Expo Go   ${lanOrigin}/ingest/v1`);
   }
   console.log(`  Android emulator  ${androidEmulatorOrigin}/ingest/v1`);
+  startQuarterReportGenerator(pool);
 });

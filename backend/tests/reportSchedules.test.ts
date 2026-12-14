@@ -1,6 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { nextRunAfter, periodLabel, previousPeriod, scheduleUpsertSchema } from "../src/services/reportSchedules.js";
+import {
+  currentQuarterRange,
+  nextRunAfter,
+  periodLabel,
+  previousPeriod,
+  quarterPeriodKey,
+  scheduleUpsertSchema,
+} from "../src/services/reportSchedules.js";
 
 // Kigali is UTC+2: local midnight = 22:00Z the previous day, 06:00 local = 04:00Z.
 const at = (iso: string) => new Date(iso);
@@ -50,6 +57,22 @@ describe("nextRunAfter", () => {
 
   it("quarterly runs on the first day of the next quarter", () => {
     assert.equal(nextRunAfter("quarterly", at("2026-10-16T09:00:00Z")).toISOString(), "2027-01-01T04:00:00.000Z");
+  });
+});
+
+describe("currentQuarterRange", () => {
+  it("covers Q4 2026 from 1 Oct Kigali through now", () => {
+    const now = at("2026-12-14T12:00:00.000Z");
+    const r = currentQuarterRange(now);
+    assert.equal(r.from.toISOString(), "2026-09-30T22:00:00.000Z");
+    assert.equal(r.to.toISOString(), now.toISOString());
+    assert.equal(quarterPeriodKey(now), "2026-Q4");
+  });
+
+  it("starts Q1 on 1 Jan local", () => {
+    const now = at("2026-12-31T22:00:00.000Z"); // 1 Jan 2027 00:00 Kigali
+    assert.equal(quarterPeriodKey(now), "2027-Q1");
+    assert.equal(currentQuarterRange(now).from.toISOString(), "2026-12-31T22:00:00.000Z");
   });
 });
 

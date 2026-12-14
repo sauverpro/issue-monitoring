@@ -14,6 +14,7 @@ export type RangePreset =
   | "30d"
   | "this_month"
   | "last_month"
+  | "this_quarter"
   | "custom";
 
 export const RANGE_OPTIONS: { id: RangePreset; label: string }[] = [
@@ -23,6 +24,7 @@ export const RANGE_OPTIONS: { id: RangePreset; label: string }[] = [
   { id: "30d", label: "Last 30 days" },
   { id: "this_month", label: "This month" },
   { id: "last_month", label: "Last month" },
+  { id: "this_quarter", label: "This quarter" },
   { id: "custom", label: "Custom range" },
 ];
 
@@ -87,6 +89,14 @@ export function resolvePreset(
     const from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const to = endOfDay(new Date(now.getFullYear(), now.getMonth(), 0));
     return { from, to, label: "Last month" };
+  }
+  if (preset === "this_quarter") {
+    const q = Math.floor(now.getMonth() / 3);
+    return {
+      from: new Date(now.getFullYear(), q * 3, 1),
+      to: now,
+      label: `Q${q + 1} ${now.getFullYear()}`,
+    };
   }
   const from = customFrom ? new Date(`${customFrom}T00:00:00`) : startOfDay(new Date(now.getTime() - 6 * 86400000));
   const to = customTo ? new Date(`${customTo}T23:59:59.999`) : now;
